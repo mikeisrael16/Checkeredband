@@ -1,0 +1,170 @@
+/* ===== ПРАВИЛА БОЯ: чистая логика без графики. Случайности нет, поэтому прогноз всегда точный ===== */
+const GW=10,GH=6;
+/* AB машина; s бак; b лавка, t шины (низкое укрытие); o открытый люк; i лёд. Ещё бывают: l лежащий бак, r мусор */
+let MAP=[];
+const inF=(x,y)=>x>=0&&y>=0&&x<GW&&y<GH,gnd=(x,y)=>'io'.includes(MAP[y][x])?MAP[y][x]:'.';
+const cell=(G,x,y)=>inF(x,y)?G.ob[x+','+y]||gnd(x,y):'#',HIGH='#ABs',LOW='btl',solid=k=>HIGH.includes(k)||LOW.includes(k),hot=(G,x,y)=>!!G.fire[x+','+y];
+const COST=6,KMAX=7;
+const ACT={
+ /* Макс */
+ kic:{n:'С ноги',d:3,push:1,base:1,tip:'3 урона, отбрасывает на клетку. Об стену или другого врага ещё 2.'},
+ swp:{n:'Подсечка',d:2,tip:'2 урона вплотную, и враг один ход не сойдёт с места.'},
+ duck:{n:'Пригнуться',self:1,tip:'До твоего хода урон меньше на 2.'},
+ led:{n:'Вперёд!',d:0,rng:4,cd:4,ally:1,tip:'Поднять своего до 4 клеток: кто уже ударил, бьёт ещё раз.'},
+ cov:{n:'Прикрою',self:1,tip:'Сам и все свои рядом получают на 2 меньше до твоего хода.'},
+ nav:{n:'Навал',d:4,self:1,pw:1,tip:'Все разом: 4 урона каждому чужому, рядом с которым стоит кто-то из ваших.'},
+ /* Кувалда */
+ bat:{n:'Удар',d:4,push:1,base:1,tip:'4 урона, отбрасывает на клетку. Об стену, предмет или другого врага ещё 2.'},
+ ram:{n:'Плечом',d:1,push:3,tip:'1 урон, но враг летит на 3 клетки. Спихни в люк или в огонь.'},
+ grd:{n:'Стойка',self:1,tip:'Урон меньше на 2, а кто полез вплотную, получит 2 в ответ.'},
+ spin:{n:'Размах',d:3,self:1,cd:3,tip:'3 урона всем врагам вокруг.'},
+ crs:{n:'Вмазать',d:7,cd:3,tip:'7 урона одним ударом, и враг хромает.'},
+ thr:{n:'Бросок',d:4,pw:1,tip:'Схватить врага рядом и швырнуть в другого: по 4 обоим. Или прямо в люк.'},
+ /* Димон */
+ gun:{n:'Выстрел',d:4,rng:6,base:1,tip:'4 урона до 6 клеток. Если не ходил, ещё +1. Низкое укрытие спасает от 2.'},
+ kas:{n:'Рукояткой',d:3,tip:'3 урона вплотную и оглушает: враг пропустит ход.'},
+ leg:{n:'По ногам',d:2,rng:6,tip:'2 урона, и враг один ход не может идти.'},
+ ovr:{n:'На мушке',d:4,self:1,cd:2,tip:'Первый, кто побежит на ваших, получит пулю раньше, чем ударит.'},
+ dup:{n:'Дуплет',d:4,rng:6,pw:1,tip:'Два выстрела подряд без патронов. Если первый вырубил, второй летит в соседа.'},
+ rel:{n:'Зарядить',self:1,tip:'Полный магазин.'},
+ /* Шнурок */
+ chn:{n:'Цепь',d:3,rng:2,base:1,tip:'3 урона на 2 клетки. Дальнего подтянет к себе.'},
+ dsh:{n:'Наскок',d:2,tip:'2 урона вплотную, и можно снова идти: ударил и ушёл.'},
+ snd:{n:'Песок',d:0,rng:2,cd:3,stun:1,tip:'Песок в глаза до 2 клеток: враг пропустит ход.'},
+ hok:{n:'Крюк',d:2,rng:5,cd:2,tip:'Зацепить до 5 клеток: 2 урона и подтянуть вплотную. Через люк и огонь тоже.'},
+ whl:{n:'Вертушка',d:4,self:1,pw:1,tip:'Цепь по кругу: 4 урона всем в двух клетках.'},
+ /* Раунд */
+ jab:{n:'Двойка',d:2,base:1,tip:'Два быстрых удара по 2. Сила прибавляется к первому.'},
+ upp:{n:'Апперкот',d:3,push:2,tip:'3 урона, и враг отлетает на 2 клетки.'},
+ dge:{n:'Нырок',self:1,tip:'Первый удар вплотную пройдёт мимо, и сразу ответка.'},
+ kdn:{n:'Нокдаун',d:1,cd:2,stun:1,tip:'1 урон и оглушает: враг пропустит ход.'},
+ liv:{n:'По печени',d:4,cd:2,tip:'4 урона, и враг до конца боя бьёт на 2 слабее.'},
+ ser:{n:'Серия',d:9,push:2,pw:1,tip:'Град ударов по одному: 9 урона, и отлетает на 2 клетки.'},
+ /* Бурый */
+ hug:{n:'Сгрести',d:3,cd:2,stun:1,tip:'Медвежьи объятия: 3 урона, и враг пропустит ход.'},
+ wal:{n:'Стена',self:1,tip:'Урон меньше на 2, и все, кто дотянется, лезут именно на него.'},
+ stm:{n:'Топот',d:2,self:1,cd:2,tip:'2 урона всем вокруг, и никто из них не сойдёт с места.'},
+ chg:{n:'Таран',d:4,rng:4,cd:3,push:2,tip:'Разбежаться по прямой до 4 клеток: 4 урона и отбросить на 2.'},
+ avl:{n:'Снос',d:5,self:1,pw:1,push:2,tip:'Раскидать всех вокруг: 5 урона каждому и на 2 клетки прочь.'},
+ /* Тополь */
+ snp:{n:'Выстрел',d:4,rng:8,base:1,tip:'4 урона до 8 клеток. Если не ходил, ещё +1, и низкое укрытие не спасёт.'},
+ prc:{n:'Навылет',d:3,rng:8,cd:2,tip:'Пуля прошивает всех по линии: по 3 каждому.'},
+ mrk:{n:'Метка',d:0,rng:9,cd:2,tip:'До следующего хода каждый удар по этому врагу на 3 сильнее.'},
+ hds:{n:'В яблочко',d:10,rng:12,pw:1,tip:'Один выстрел через весь двор: 10 урона, укрытие не помогает.'},
+ /* подобранное */
+ med:{n:'Бинт',self:1,it:1,tip:'Перевязаться: плюс 6 здоровья.'},
+ brk:{n:'Кирпич',d:3,rng:4,push:1,it:1,tip:'Бросок до 4 клеток: 3 урона и отбрасывает.'},
+ btl:{n:'Бутылка',d:2,rng:4,it:1,stun:1,tip:'Бросок до 4 клеток: 2 урона и оглушает.'},
+ tbat:{n:'Метнуть',d:4,rng:4,it:1,tip:'Метнуть чужую биту до 4 клеток: 4 урона.'},
+ sbat:{n:'Чужая бита',d:4,push:1,it:1,tip:'4 урона вплотную, отбрасывает. Хватит на 2 удара.'},
+ gun2:{n:'Чужой ствол',d:4,rng:6,it:1,tip:'4 урона до 6 клеток. В нём 2 патрона.'},
+ /* двор */
+ car:{n:'Машина',d:6,ob:1,tip:'Столкнуть «шестёрку»: 6 урона всем в ряду, лавки в щепки.'},
+ tip:{n:'Бак',d:2,ob:1,tip:'Опрокинуть бак: мусор высыпется на 2 клетки. Потом его можно поджечь.'},
+ lit:{n:'Поджечь',d:3,ob:1,tip:'Мусор горит 3 хода: чужие через огонь не пойдут, а кого толкнёшь, обожжёт на 3.'}};
+const TRT={boss:'Главный: пока стоит, остальные бьют на 1 сильнее. Вырубишь, станут на 1 слабее.',rage:'Бешеный: чем сильнее ранен, тем больнее бьёт.',cow:'Трус: останется один, побежит со двора.'};
+/* классы: действия, особенность, во что одета рука */
+/* у каждого свой набор: [приём, с какого уровня], последним идёт мощный приём */
+const TEC={
+ max:[['kic',1],['swp',1],['duck',1],['led',2],['cov',4],'nav'],kuv:[['bat',1],['ram',1],['grd',1],['spin',2],['crs',4],'thr'],dim:[['gun',1],['kas',1],['duck',1],['leg',2],['ovr',4],'dup'],
+ shn:[['chn',1],['dsh',1],['duck',1],['snd',2],['hok',4],'whl'],rnd:[['jab',1],['upp',1],['dge',1],['kdn',2],['liv',4],'ser'],bur:[['bat',1],['hug',1],['wal',1],['stm',2],['chg',4],'avl'],top:[['snp',1],['leg',1],['duck',1],['prc',2],['mrk',4],'hds']};
+const PASS={max:'Ведёт за собой: пока он в деле, бой начинается с куражом 2.',kuv:'Толстокожий: каждый удар по нему на 1 слабее.',dim:'Твёрдая рука: стоит на месте, выстрел на 1 сильнее.',shn:'Юркий: пули бьют его на 2 слабее.',rnd:'Реакция: кто ударил вплотную, сразу получает 1 в ответ.',bur:'Гора: его не сдвинуть с места ни молотом, ни обрезом.',top:'Охотник: видит дальше всех, с места бьёт сквозь укрытия.'};
+const SHOT=['gun','leg','gun2','dup','snp','prc','hds','ovr','mrk'],AMMO=['gun','leg','snp','prc'],adm=(u,a)=>ACT[a].d+(SHOT.includes(a)?u.r||0:ACT[a].d&&!ACT[a].ob?u.p||0:0);
+/* чужие: [здоровье, шаг, урон] по уровням и чем вооружены */
+const ET={bat:[[11,3,3],[14,3,4],[18,2,6]],gun:[[8,2,3],[10,2,5],[12,2,3]],run:[[8,5,2],[10,5,3],[13,5,3]],mol:[[8,2,2],[10,2,2],[12,2,3]]};
+const EW={bat:['бита','монтировка','тяжёлый молот'],gun:['пистолет','обрез','автомат'],run:['кулаки','цепь','две дубинки'],mol:['бутылка с огнём','горючая смесь','канистра']};
+const EN={bat:'Боец',gun:'Стрелок',run:'Дёрганый',mol:'Поджигатель'};
+const ETIP={bat:['Бежит на ближнего и бьёт.','Удар по ногам: кого достал, хромает целый ход.','Медленный, но бьёт страшно и отбрасывает.'],gun:['Стреляет по красной линии в первого на пути.','Бьёт до 4 клеток, зато очень больно и отбрасывает.','Очередь прошивает всех на красной линии.'],run:['Быстрый, ищет самого слабого.','Достаёт цепью через клетку.','Бьёт дважды подряд.'],mol:['Кинет огонь на отмеченную клетку.','Огонь накроет крест из клеток.','Огонь накроет квадрат 3 на 3.']};
+const mk=(id,side,k,name,x,y,hp,mv,dmg,tr)=>({id,side,k,name,x,y,hp,max:hp,mv,dmg,tr:tr||'',p:0,r:0,rb:0,mag:0,mm:0,lv:1,cds:{},wk:0,mk:0,sl:0,moved:0,acted:0,grd:0,stun:0,slow:0,aim:null,it:null});
+/* M: место из списка MIS, sq: готовые бойцы */
+function newBattle(M,sq){MAP=M.map;const G={mid:M.id,turn:1,lost:0,kur:0,fled:0,ob:{},bhp:{},fire:{},it:M.it.map(([x,y,k])=>({x,y,k})),u:[]};
+ sq.forEach((h,i)=>G.u.push(Object.assign(mk(i,0,h.k,h.name,...M.hp[i],h.hp,h.mv),JSON.parse(JSON.stringify(h)),{id:i,max:h.hp,mag:h.mm||0})));
+ M.en.forEach(([lk,k,name,x,y,lv,tr])=>{const e=ET[k][lv-1],b=tr=='boss';G.u.push(Object.assign(mk(G.u.length,1,k,name,x,y,e[0]+(M.hpx||0)+(b?6:0),e[1],e[2]+(b?1:0),tr),{lk,lv}))});
+ MAP.forEach((r,y)=>[...r].forEach((k,x)=>{if('ABsbt'.includes(k))G.ob[x+','+y]=k;if(k=='b')G.bhp[x+','+y]=2}));G.kur=Math.min(KMAX,sq.reduce((s,h)=>s+(h.k=='max'?2:0)+(h.kk||0),0));aimAll(G,[]);return G}
+const mvOf=u=>u.sl?Math.max(1,u.mv-2):u.mv;
+const clone=G=>JSON.parse(JSON.stringify(G)),at=(G,x,y)=>G.u.find(u=>u.hp>0&&u.x==x&&u.y==y),near=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)),foes=(G,s)=>G.u.filter(u=>u.hp>0&&u.side!=s);
+const rage=u=>u.tr!='rage'?0:u.hp<=u.max/3?2:u.hp<=u.max*2/3?1:0,power=(G,u)=>Math.max(1,u.dmg-u.wk+rage(u)+(u.tr=='boss'?0:G.u.some(q=>q.tr=='boss'&&q.hp>0)?1:-1));
+const free=(G,x,y)=>inF(x,y)&&!solid(cell(G,x,y))&&cell(G,x,y)!='o'&&!at(G,x,y);
+function reach(G,u,mv){const d={},q=[[u.x,u.y]];d[u.x+','+u.y]={c:0,p:null,x:u.x,y:u.y};while(q.length){const [x,y]=q.shift(),n=d[x+','+y];if(n.c>=mv)continue;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,k=X+','+Y;if(d[k]||!free(G,X,Y)||hot(G,X,Y))continue;d[k]={c:n.c+1,p:n,x:X,y:Y};q.push([X,Y])}}return d}
+const track=n=>{const r=[];for(;n;n=n.p)r.unshift([n.x,n.y]);return r};
+/* шаг героя: заодно подбирает предмет */
+function step(G,u,x,y){u.x=x;u.y=y;u.moved=1;const i=G.it.findIndex(t=>t.x==x&&t.y==y);if(i<0)return null;const k=G.it[i].k;if(k=='gun'&&u.cat=='gun'){u.mag+=3;G.it.splice(i,1);return 'ammo'}if(u.it)return 'full';u.it={k,n:k=='gun'||(k=='bat'&&u.cat!='hev')?2:1};G.it.splice(i,1);return k}
+const itemAct=u=>u.it?{brick:'brk',bottle:'btl',bat:u.cat=='hev'?'tbat':'sbat',gun:'gun2',med:'med'}[u.it.k]:null,powAct=u=>TEC[u.k][5],acts4=u=>TEC[u.k].slice(0,5).filter(t=>t[1]<=u.lv).map(t=>t[0]);
+function line(a,b){const dx=b.x-a.x,dy=b.y-a.y,n=Math.max(Math.abs(dx),Math.abs(dy)),r=[];for(let i=1;i<=n;i++)r.push([Math.round(a.x+dx*i/n),Math.round(a.y+dy*i/n)]);return r}
+/* пуля летит до точки и попадает в первого на пути */
+function ray(G,a,b){let low=null,last=[a.x,a.y];for(const [x,y] of line(a,b)){const k=cell(G,x,y);if(HIGH.includes(k))return{x,y,u:null,low:null};const u=at(G,x,y);if(u)return{x,y,u,low};low=LOW.includes(k)?[x,y]:null;last=[x,y]}return{x:last[0],y:last[1],u:null,low:null}}
+function smash(G,x,y,ev,n=2){const k=x+','+y;if(G.ob[k]!='b')return;G.bhp[k]-=n;if(G.bhp[k]<=0){delete G.ob[k];ev.push({e:'brk',x,y})}else ev.push({e:'crk',x,y})}
+function drop(G,u,ev){const c=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const x=u.x+a,y=u.y+b;if(inF(x,y)&&!solid(cell(G,x,y))&&cell(G,x,y)!='o'&&!hot(G,x,y)&&!G.it.some(t=>t.x==x&&t.y==y)&&!(at(G,x,y)&&(a||b)))c.push([Math.abs(a)+Math.abs(b),x,y])}c.sort((p,q)=>p[0]-q[0]);if(c[0]){const t={x:c[0][1],y:c[0][2],k:u.k=='gun'?'gun':u.k=='mol'?'bottle':'bat'};G.it.push(t);ev.push({e:'drop',x:t.x,y:t.y,k:t.k,id:u.id})}}
+function gone(G,u,ev){u.aim=null;if(u.tr=='boss'&&foes(G,0).length)ev.push({e:'panic',id:u.id})}
+function hurt(G,u,d,ev,sh){if(u.hp<=0)return;const r=rage(u);if(!u.side){if(u.k=='kuv')d--;if(sh)d-=(u.k=='shn'?2:0)+(u.bv||0);if(u.grd)d-=2}else if(u.mk&&d>0)d+=3;d=Math.max(0,d);if(!u.side&&d>=u.hp&&u.sv&&u.hp>1){d=u.hp-1;u.sv=0;ev.push({e:'save',id:u.id})}u.hp=Math.max(0,u.hp-d);if(!u.side)G.lost+=d;ev.push({e:'dmg',id:u.id,d,hp:u.hp});if(!u.hp){ev.push({e:'ko',id:u.id});if(u.side&&!(u.k=='run'&&u.lv==1))drop(G,u,ev);gone(G,u,ev)}else if(rage(u)>r)ev.push({e:'rage',id:u.id})}
+function sink(G,u,x,y,ev){u.x=x;u.y=y;u.hp=0;ev.push({e:'fall',id:u.id});gone(G,u,ev)}
+function shove(G,u,dx,dy,n,ev){if(u.k=='bur'||u.np)return;let o=null,g=0,x0=u.x,y0=u.y;const flush=()=>{if(u.x!=x0||u.y!=y0){ev.push({e:'push',id:u.id,x:u.x,y:u.y});x0=u.x;y0=u.y}};
+ while(n>0&&g++<12){const X=u.x+dx,Y=u.y+dy,k=cell(G,X,Y);if(solid(k)){o={w:1,X,Y};break}if(k=='o'&&!u.side)break;const v=at(G,X,Y);if(v&&v!=u){o={v};break}u.x=X;u.y=Y;if(k=='o'){flush();return sink(G,u,X,Y,ev)}if(hot(G,X,Y)){flush();hurt(G,u,3,ev);if(u.hp<=0)return}if(k!='i')n--}
+ flush();if(o){ev.push({e:'bump',id:u.id,dx,dy});hurt(G,u,2,ev);if(o.v)hurt(G,o.v,2,ev);else smash(G,o.X,o.Y,ev)}}
+/* что герой может сделать с предметом двора в этой клетке */
+const strong=u=>u.k=='kuv'||u.k=='bur';
+function objAct(G,u,x,y){const k=cell(G,x,y),d=Math.abs(u.x-x)+Math.abs(u.y-y);if(strong(u)&&(k=='A'&&u.y==y&&u.x==x-1||k=='B'&&u.y==y&&u.x==x+1))return'car';if(strong(u)&&(k=='A'&&u.y==y&&u.x==x+2||k=='B'&&u.y==y&&u.x==x-2))return'car';
+ if(k=='s'&&d==1)return'tip';if((k=='l'||k=='r')&&!hot(G,x,y)&&near(u,{x,y})==1)return'lit';return null}
+function targets(G,u,a){const A=ACT[a];if(A.self)return[[u.x,u.y]];if(A.ob){const r=[];for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(objAct(G,u,x,y)==a)r.push([x,y]);return r}
+ if(a=='led')return G.u.filter(q=>!q.side&&q.hp>0&&q!=u&&q.acted&&near(u,q)<=A.rng).map(q=>[q.x,q.y]);
+ if(a=='thr'){if(!foes(G,0).some(f=>near(u,f)==1))return[];const r=foes(G,0).filter(f=>near(u,f)>1&&near(u,f)<=4).map(f=>[f.x,f.y]);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(gnd(x,y)=='o'&&near(u,{x,y})<=4)r.push([x,y]);return r}
+ const rg=A.rng?A.rng+(SHOT.includes(a)||a=='chn'||a=='hok'?u.rb||0:0):1;
+ return foes(G,u.side).filter(f=>{const d=near(u,f);if(!A.rng)return d==1;if(d>rg)return false;if(a=='prc')return thru(G,u,f).some(q=>q.u==f);if(ray(G,u,f).u!=f)return false;if(a=='chg')return d>1&&line(u,f).slice(0,-1).every(([x,y])=>free(G,x,y)&&!hot(G,x,y));return true}).map(f=>[f.x,f.y])}
+/* сквозной выстрел: все по линии до глухого укрытия */
+function thru(G,a,b){const r=[];let low=0;for(const [x,y] of line(a,b)){const k=cell(G,x,y);if(HIGH.includes(k))break;const u=at(G,x,y);if(u)r.push({x,y,u,low});low=LOW.includes(k)?1:0}return r}
+const can=(G,u,a)=>u.hp>0&&!u.acted&&!(u.cds[a]>0)&&!(AMMO.includes(a)&&u.mag<1)&&!(ACT[a].it&&itemAct(u)!=a)&&!(ACT[a].pw&&(G.kur<COST||powAct(u)!=a));
+function act(G,id,a,x,y,ev,vic){const u=G.u[id],A=ACT[a],s=ev.length;u.acted=1;if(A.it&&--u.it.n<1)u.it=null;if(A.pw)G.kur-=COST;run1(G,u,a,A,x,y,ev,vic);
+ if(!A.pw)for(let i=s;i<ev.length;i++){const e=ev[i];if(e.id!=null&&G.u[e.id].side&&(e.e=='dmg'&&e.d>0||e.e=='ko'||e.e=='fall'||e.e=='bump'))G.kur=Math.min(KMAX,G.kur+1)}}
+function bang(G,u,t,d,ev,raw){const r=ray(G,u,t),n=near(u,t);ev.push({e:'shot',id:u.id,x:r.x,y:r.y});if(!r.u)return;const c=r.low&&!raw;hurt(G,r.u,Math.max(1,d-(c?2:0)),ev);if(c)smash(G,r.low[0],r.low[1],ev,1);if(u.gp&&n<=2&&r.u.hp>0)shove(G,r.u,Math.sign(t.x-u.x),Math.sign(t.y-u.y),1,ev)}
+function run1(G,u,a,A,x,y,ev,vic){const id=u.id,t=at(G,x,y),Dm=adm(u,a),dx=Math.sign(x-u.x),dy=Math.sign(y-u.y),adj=()=>foes(G,0).filter(f=>near(u,f)==1),push=(A.push||0)+(A.base&&u.pu||0);
+ if(['grd','duck','wal','cov','dge','ovr'].includes(a)){if(a=='ovr')u.ovr=1,u.cds.ovr=A.cd;else if(a=='dge')u.dge=1;else u.grd=1;if(a=='wal')u.tnt=1;if(a=='cov')for(const q of foes(G,1))if(near(q,u)<=1)q.grd=1;ev.push({e:'guard',id,a});return}
+ if(a=='rel'){u.mag=u.mm;ev.push({e:'rel',id});return}
+ if(a=='med'){const h=Math.min(6,u.max-u.hp);u.hp+=h;ev.push({e:'heal',id,d:h,hp:u.hp});return}
+ if(A.cd)u.cds[a]=A.cd;if(AMMO.includes(a))u.mag--;
+ if(a=='led'){t.acted=0;ev.push({e:'lead',id,to:t.id});return}
+ if(a=='mrk'){t.mk=1;ev.push({e:'mark',id,to:t.id,x,y});return}
+ if(a=='nav'){const H=foes(G,1),l=foes(G,0).filter(f=>H.some(q=>near(q,f)==1));ev.push({e:'shout',id,l:H.filter(q=>l.some(f=>near(q,f)==1)).map(q=>[q.id,l.find(f=>near(q,f)==1).x])});for(const f of l)hurt(G,f,Dm,ev);return}
+ if(a=='whl'){ev.push({e:'spin',id,big:1});for(const f of foes(G,0).filter(f=>near(u,f)<=2))hurt(G,f,Dm,ev);return}
+ if(a=='spin'){ev.push({e:'spin',id});for(const f of adj())hurt(G,f,Dm,ev);return}
+ if(a=='stm'||a=='avl'){ev.push({e:'stomp',id,big:a=='avl'});for(const f of adj()){hurt(G,f,Dm,ev);if(f.hp>0)if(a=='stm'){f.slow=1;ev.push({e:'slow',id:f.id})}else shove(G,f,Math.sign(f.x-u.x),Math.sign(f.y-u.y),2,ev)}return}
+ if(a=='jab'||a=='ser'){ev.push({e:'punch',id,x,y});const q=a=='jab'?[Dm,2]:[3+(u.p||0),3,3];q.forEach((d,i)=>{if(t.hp>0){if(i)ev.push({e:'hit2',id,x,y,i});hurt(G,t,d,ev)}});if(push&&t.hp>0)shove(G,t,dx,dy,push,ev);return}
+ if(a=='chn'||a=='snd'||a=='hok'){const n=near(u,t);ev.push({e:a=='snd'?'sand':'whip',id,x,y});if(a=='snd')return daze(t,ev);hurt(G,t,Dm,ev);if(n>1&&t.hp>0){for(let q=a=='hok'?n-1:1;q>0&&t.hp>0&&near(u,t)>1;q--)shove(G,t,Math.sign(u.x-t.x),Math.sign(u.y-t.y),1,ev)}return}
+ if(a=='chg'){const l=line(u,t),q=l[l.length-2],p=[[u.x,u.y],...l.slice(0,-1)];u.x=q[0];u.y=q[1];const DX=Math.sign(x-u.x),DY=Math.sign(y-u.y);ev.push({e:'charge',id,p},{e:'ram',id,x,y});hurt(G,t,Dm,ev);if(t.hp>0)shove(G,t,DX,DY,push,ev);return}
+ if(a=='prc'){const l=thru(G,u,t);const e=l[l.length-1];ev.push({e:'shot',id,x:e.x,y:e.y,th:1});for(const q of l)if(q.u.side)hurt(G,q.u,Math.max(1,Dm-(q.low?2:0)),ev);return}
+ if(a=='gun'||a=='leg'||a=='gun2'||a=='snp'||a=='hds'){const st=!u.moved&&(a=='gun'||a=='snp');bang(G,u,t,Dm+(st?1:0),ev,a=='hds'||a=='snp'&&st);if(a=='leg'&&t.hp>0){t.slow=1;ev.push({e:'slow',id:t.id})}return}
+ if(a=='dup'){for(let i=0;i<2;i++){const f=t.hp>0?t:foes(G,0).filter(f=>near(u,f)<=6+(u.rb||0)&&ray(G,u,f).u==f).sort((p,q)=>near(t,p)-near(t,q))[0];if(f)bang(G,u,f,Dm,ev)}return}
+ if(a=='thr'){const L=foes(G,0).filter(f=>near(u,f)==1),v=L.find(f=>f.id==vic)||L[0];ev.push({e:'grab',id,v:v.id});if(gnd(x,y)=='o'){ev.push({e:'toss',id:v.id,x,y});return sink(G,v,x,y,ev)}
+  let b=null;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++){const X=x+p,Y=y+q;if((p||q)&&(free(G,X,Y)||X==v.x&&Y==v.y)){const m=Math.hypot(X-u.x,Y-u.y);if(!b||m<b[0])b=[m,X,Y]}}if(b){v.x=b[1];v.y=b[2]}ev.push({e:'toss',id:v.id,x:v.x,y:v.y,hx:x,hy:y});v.aim=null;hurt(G,t,Dm,ev);hurt(G,v,Dm,ev);if(v.hp>0&&hot(G,v.x,v.y))hurt(G,v,3,ev);return}
+ if(a=='car'){const k=cell(G,x,y);let ax=k=='A'?x:x-1;const s=u.x<ax?1:-1;ev.push({e:'kick',id,x:s>0?ax:ax+1,y});for(let g=0;g<GW;g++){const nx=s>0?ax+2:ax-1;if(cell(G,nx,y)=='b')smash(G,nx,y,ev);if(solid(cell(G,nx,y))||cell(G,nx,y)=='o')break;
+   const h=at(G,nx,y);if(h){const c=[[nx,y-1],[nx,y+1]].find(c=>free(G,...c)&&!hot(G,...c));if(c&&h.hp>A.d){hurt(G,h,A.d,ev);if(h.hp>0){h.x=c[0];h.y=c[1];ev.push({e:'push',id:h.id,x:h.x,y:h.y})}}else hurt(G,h,99,ev)}
+   delete G.ob[ax+','+y];delete G.ob[(ax+1)+','+y];ax+=s;G.ob[ax+','+y]='A';G.ob[(ax+1)+','+y]='B';delete G.fire[nx+','+y];G.it=G.it.filter(t=>!(t.y==y&&t.x==nx));ev.push({e:'car',x:ax,y,s})}return}
+ if(a=='tip'){ev.push({e:'kick',id,x,y});G.ob[x+','+y]='l';ev.push({e:'spill',x,y,dx,dy});for(let i=1;i<3;i++){const X=x+dx*i,Y=y+dy*i;if(!inF(X,Y)||solid(cell(G,X,Y))||cell(G,X,Y)=='o')break;G.ob[X+','+Y]='r';const h=at(G,X,Y);if(h)hurt(G,h,A.d,ev)}return}
+ if(a=='lit'){ev.push({e:'light',id,x,y});const q=[[x,y]];while(q.length){const [X,Y]=q.pop();if(!'lr'.includes(cell(G,X,Y))||hot(G,X,Y))continue;G.fire[X+','+Y]=3;const h=at(G,X,Y);if(h)hurt(G,h,A.d,ev);q.push([X+1,Y],[X-1,Y],[X,Y+1],[X,Y-1])}return}
+ if(A.rng){ev.push({e:'throw',id,x,y,k:a});hurt(G,t,Dm,ev);if(A.stun)daze(t,ev);if(A.push&&t.hp>0)shove(G,t,dx,dy,A.push,ev);return}
+ ev.push({e:a=='ram'?'ram':['kas','upp','kdn','liv','hug','dsh'].includes(a)?'punch':a=='swp'?'sweep':a=='kic'?'kicked':a=='crs'?'smash':'swing',id,x,y,w:a=='sbat'?'bat':a=='kas'?'gunb':undefined});hurt(G,t,Dm,ev);if(A.stun||a=='kas')daze(t,ev);
+ if((a=='swp'||a=='crs')&&t.hp>0){t.slow=1;ev.push({e:'slow',id:t.id})}if(a=='liv'&&t.hp>0){t.wk+=2;ev.push({e:'weak',id:t.id})}if(a=='dsh'){u.moved=0;ev.push({e:'again',id})}if(push&&t.hp>0)shove(G,t,dx,dy,push,ev)}
+function daze(t,ev){if(t.hp>0){t.stun=1;t.aim=null;ev.push({e:'stun',id:t.id})}}
+function aimAll(G,ev){for(const u of G.u)if(u.side&&u.hp>0&&(u.k=='gun'||u.k=='mol'))aim(G,u,ev)}
+const GR=[7,4,7];
+function aim(G,u,ev){const mv=u.slow?0:u.mv,ml=u.k=='mol',R=ml?5:GR[u.lv-1];let best=null;for(const n of Object.values(reach(G,u,mv))){u.x=n.x;u.y=n.y;let s=-n.c*.1-(hot(G,n.x,n.y)?9:0),h=null,m=99;for(const f of foes(G,1)){const d=near(u,f);m=Math.min(m,d);if(d<=R){let v=0;if(ml)v=d>1?8+foes(G,1).filter(q=>q!=f&&near(q,f)==1).length*2-foes(G,0).filter(q=>near(q,f)<=(u.lv>1?1:0)).length*2:0;else{const r=ray(G,u,f);if(r.u==f)v=(r.low?3:9)+(f.cat=='gun'?1:0)}if(v>0&&(!h||v>h.v))h={v,f}}}s+=h?h.v:0;const w=u.k=='gun'&&u.lv==2?2:3;s+=m<w?-2.5*(w-m):-(m*.15);if(!best||s>best.s)best={s,n,h}}
+ u.x=best.n.x;u.y=best.n.y;const p=track(best.n);if(p.length>1)ev.push({e:'move',id:u.id,p});u.aim=best.h?(ml?[best.h.f.x,best.h.f.y]:[best.h.f.x-u.x,best.h.f.y-u.y]):null;ev.push({e:'aim',id:u.id})}
+/* куда ляжет огонь поджигателя */
+function blaze(G,u){if(!u.aim)return[];const [x,y]=u.aim,r=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((u.lv==1?!a&&!b:u.lv==2?!a||!b:1)&&inF(x+a,y+b)&&!solid(cell(G,x+a,y+b))&&cell(G,x+a,y+b)!='o')r.push([x+a,y+b]);return r}
+function strike(G,u,ev){const F=foes(G,1);if(!F.length)return;const run=u.k=='run',rg=run&&u.lv==2?2:1,mv=u.slow?0:u.mv,all=reach(G,u,99),hit=(n,f)=>{const d=near(n,f);return d==1||d<=rg&&ray(G,n,f).u==f};let b=null;for(const n of Object.values(all))for(const f of F){const d=near(n,f);if(!d)continue;const ok=hit(n,f),s=(ok?0:50+d*5)+n.c+f.hp*.01+(hot(G,n.x,n.y)?30:0)+(run&&ok&&n.c<=mv?f.hp*.8-20:0)-(f.tnt&&ok&&n.c<=mv?60:0);if(!b||s<b.s)b={s,n,f}}
+ const p=track(b.n).slice(0,1+mv),q=p[p.length-1];u.x=q[0];u.y=q[1];if(p.length>1){ev.push({e:'move',id:u.id,p});for(const h of F)if(h.ovr&&h.mag>0&&near(h,u)<=6+(h.rb||0)&&ray(G,h,u).u==u){h.ovr=0;h.mag--;bang(G,h,u,adm(h,'ovr'),ev);if(u.hp<=0)return;break}}
+ const f=F.filter(f=>hit(u,f)).sort((a,c)=>(a==b.f?-1:0)-(c==b.f?-1:0)||a.hp-c.hp)[0];if(!f)return;const D=power(G,u),far=near(u,f)>1;
+ ev.push({e:far?'whip':u.k=='bat'&&u.lv==3?'smash':run&&u.lv==1?'punch':'swing',id:u.id,x:f.x,y:f.y});
+ if(f.dge&&!far){f.dge=0;ev.push({e:'miss',id:f.id})}else{hurt(G,f,D,ev);if(run&&u.lv==3&&f.hp>0){ev.push({e:'hit2',id:u.id,x:f.x,y:f.y,i:1});hurt(G,f,D,ev)}if(f.hp>0&&u.k=='bat'){if(u.lv==2){f.sl=1;ev.push({e:'lame',id:f.id})}if(u.lv==3)shove(G,f,Math.sign(f.x-u.x),Math.sign(f.y-u.y),1,ev)}}
+ const back=f.hp<=0||near(f,u)>1?0:f.k=='rnd'?1:f.grd&&f.k=='kuv'?2:0;if(back){ev.push({e:f.k=='rnd'?'punch':'swing',id:f.id,x:u.x,y:u.y});hurt(G,u,back,ev)}}
+function flee(G,u,ev){if(u.x==GW-1){u.hp=0;G.fled=1;ev.push({e:'flee',id:u.id});return}let b=null;for(const n of Object.values(reach(G,u,99))){const s=(GW-1-n.x)*20+n.c;if(!b||s<b.s)b={s,n}}const p=track(b.n).slice(0,1+(u.slow?0:u.mv)),q=p[p.length-1];if(p.length>1){u.x=q[0];u.y=q[1];ev.push({e:'cry',id:u.id},{e:'move',id:u.id,p})}}
+/* ход врагов: огонь жжёт, стрелки палят по своей линии, бегут с битами, потом стрелки целятся заново */
+function enemyPhase(G,ev){const E=G.u.filter(u=>u.side);for(const u of G.u)if(!u.side)u.sl=0;
+ for(const u of G.u)if(u.hp>0&&hot(G,u.x,u.y))hurt(G,u,2,ev);
+ for(const u of E)if(u.hp>0&&u.k=='gun'&&u.aim){const T={x:u.x+u.aim[0],y:u.y+u.aim[1]},D=power(G,u);u.aim=null;if(u.lv==3){const l=thru(G,u,T),L=line(u,T);let e=[u.x,u.y];for(const c of L){if(HIGH.includes(cell(G,...c)))break;e=c}ev.push({e:'shot',id:u.id,x:e[0],y:e[1],hit:!!l.length,w:'ak'});for(const q of l)hurt(G,q.u,D-(q.low?2:0),ev,1);continue}
+  const r=ray(G,u,T);ev.push({e:'shot',id:u.id,x:r.x,y:r.y,hit:!!r.u,w:u.lv==2?'obr':''});if(r.u)hurt(G,r.u,D-(r.low?2:0),ev,1);if(r.u&&r.low)smash(G,r.low[0],r.low[1],ev,1);if(r.u&&u.lv==2&&r.u.hp>0)shove(G,r.u,Math.sign(r.x-u.x),Math.sign(r.y-u.y),1,ev)}
+ for(const u of E)if(u.hp>0&&u.k=='mol'&&u.aim){const c=blaze(G,u),D=power(G,u),[x,y]=u.aim;u.aim=null;ev.push({e:'molo',id:u.id,x,y,c});for(const [a,b] of c){G.fire[a+','+b]=Math.max(2,G.fire[a+','+b]||0);const h=at(G,a,b);if(h)hurt(G,h,D,ev)}}
+ for(const u of E)if(u.hp>0&&(u.k=='bat'||u.k=='run')&&!u.stun)u.tr=='cow'&&foes(G,0).length==1?flee(G,u,ev):strike(G,u,ev);
+ if(foes(G,1).length)aimAll(G,ev);
+ for(const k in G.fire)if(--G.fire[k]<1){delete G.fire[k];if(G.ob[k]=='r')delete G.ob[k]}
+ for(const u of G.u){u.moved=u.acted=u.grd=u.stun=u.slow=u.mk=u.ovr=u.dge=u.tnt=0;for(const a in u.cds)if(--u.cds[a]<1)delete u.cds[a]}G.turn++}
+const over=G=>!foes(G,1).length?'lose':!foes(G,0).length?'win':'';
