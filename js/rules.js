@@ -76,10 +76,13 @@ const EW={bat:['бита','монтировка','тяжёлый молот'],gu
 const EN={bat:'Боец',gun:'Стрелок',run:'Дёрганый',mol:'Поджигатель'};
 const ETIP={bat:['Бежит на ближнего и бьёт.','Удар по ногам: кого достал, хромает целый ход.','Медленный, но бьёт страшно и отбрасывает.'],gun:['Стреляет по красной линии в первого на пути.','Бьёт до 4 клеток, зато очень больно и отбрасывает.','Очередь прошивает всех на красной линии.'],run:['Быстрый, ищет самого слабого.','Достаёт цепью через клетку.','Бьёт дважды подряд.'],mol:['Кинет огонь на отмеченную клетку.','Огонь накроет крест из клеток.','Огонь накроет квадрат 3 на 3.']};
 const mk=(id,side,k,name,x,y,hp,mv,dmg,tr)=>({id,side,k,name,x,y,hp,max:hp,mv,dmg,tr:tr||'',p:0,r:0,rb:0,mag:0,mm:0,lv:1,cds:{},wk:0,mk:0,sl:0,moved:0,acted:0,grd:0,stun:0,slow:0,aim:null,it:null});
+function foe(G,[lk,k,name,x,y,lv,tr]){const e=ET[k][lv-1],b=tr=='boss',u=Object.assign(mk(G.u.length,1,k,name,x,y,e[0]+G.hpx+(b?6:0),e[1],e[2]+(b?1:0),tr),{lk,lv});G.u.push(u);return u}
+/* задание боя: считается само по ходу дела */
+const tick=(G,k)=>{if(G.tk&&G.tk.k==k)G.tk.c++},taskDone=G=>!!G.tk&&(G.tk.k=='fast'?G.turn<=G.tk.n:G.tk.c>=G.tk.n);
 /* M: место из списка MIS, sq: готовые бойцы */
-function newBattle(M,sq){MAP=M.map;const G={mid:M.id,turn:1,lost:0,kur:0,fled:0,ob:{},bhp:{},fire:{},it:M.it.map(([x,y,k])=>({x,y,k})),u:[]};
+function newBattle(M,sq){MAP=M.map;const G={mid:M.id,turn:1,lost:0,kur:0,fled:0,hpx:M.hpx||0,wv:JSON.parse(JSON.stringify(M.wv||[])),hz:M.hz||null,bp:M.bp||null,tk:M.tk?{...M.tk,c:0}:null,ob:{},bhp:{},fire:{},it:M.it.map(([x,y,k])=>({x,y,k})),u:[]};
  sq.forEach((h,i)=>G.u.push(Object.assign(mk(i,0,h.k,h.name,...M.hp[i],h.hp,h.mv),JSON.parse(JSON.stringify(h)),{id:i,max:h.hp,mag:h.mm||0})));
- M.en.forEach(([lk,k,name,x,y,lv,tr])=>{const e=ET[k][lv-1],b=tr=='boss';G.u.push(Object.assign(mk(G.u.length,1,k,name,x,y,e[0]+(M.hpx||0)+(b?6:0),e[1],e[2]+(b?1:0),tr),{lk,lv}))});
+ M.en.forEach(e=>foe(G,e));
  MAP.forEach((r,y)=>[...r].forEach((k,x)=>{if('ABsbt'.includes(k))G.ob[x+','+y]=k;if(k=='b')G.bhp[x+','+y]=2}));G.kur=Math.min(KMAX,sq.reduce((s,h)=>s+(h.k=='max'?2:0)+(h.kk||0),0));aimAll(G,[]);return G}
 const mvOf=u=>u.sl?Math.max(1,u.mv-2):u.mv;
 const clone=G=>JSON.parse(JSON.stringify(G)),at=(G,x,y)=>G.u.find(u=>u.hp>0&&u.x==x&&u.y==y),near=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)),foes=(G,s)=>G.u.filter(u=>u.hp>0&&u.side!=s);
@@ -96,8 +99,19 @@ function ray(G,a,b){let low=null,last=[a.x,a.y];for(const [x,y] of line(a,b)){co
 function smash(G,x,y,ev,n=2){const k=x+','+y;if(G.ob[k]!='b')return;G.bhp[k]-=n;if(G.bhp[k]<=0){delete G.ob[k];ev.push({e:'brk',x,y})}else ev.push({e:'crk',x,y})}
 function drop(G,u,ev){const c=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const x=u.x+a,y=u.y+b;if(inF(x,y)&&!solid(cell(G,x,y))&&cell(G,x,y)!='o'&&!hot(G,x,y)&&!G.it.some(t=>t.x==x&&t.y==y)&&!(at(G,x,y)&&(a||b)))c.push([Math.abs(a)+Math.abs(b),x,y])}c.sort((p,q)=>p[0]-q[0]);if(c[0]){const t={x:c[0][1],y:c[0][2],k:u.k=='gun'?'gun':u.k=='mol'?'bottle':'bat'};G.it.push(t);ev.push({e:'drop',x:t.x,y:t.y,k:t.k,id:u.id})}}
 function gone(G,u,ev){u.aim=null;if(u.tr=='boss'&&foes(G,0).length)ev.push({e:'panic',id:u.id})}
-function hurt(G,u,d,ev,sh){if(u.hp<=0)return;const r=rage(u);if(!u.side){if(u.k=='kuv')d--;if(sh)d-=(u.k=='shn'?2:0)+(u.bv||0);if(u.grd)d-=2}else if(u.mk&&d>0)d+=3;d=Math.max(0,d);if(!u.side&&d>=u.hp&&u.sv&&u.hp>1){d=u.hp-1;u.sv=0;ev.push({e:'save',id:u.id})}u.hp=Math.max(0,u.hp-d);if(!u.side)G.lost+=d;ev.push({e:'dmg',id:u.id,d,hp:u.hp});if(!u.hp){ev.push({e:'ko',id:u.id});if(u.side&&!(u.k=='run'&&u.lv==1))drop(G,u,ev);gone(G,u,ev)}else if(rage(u)>r)ev.push({e:'rage',id:u.id})}
-function sink(G,u,x,y,ev){u.x=x;u.y=y;u.hp=0;ev.push({e:'fall',id:u.id});gone(G,u,ev)}
+function hurt(G,u,d,ev,sh){if(u.hp<=0)return;const r=rage(u);if(!u.side){if(u.k=='kuv')d--;if(sh)d-=(u.k=='shn'?2:0)+(u.bv||0);if(u.grd)d-=2}else if(u.mk&&d>0)d+=3;d=Math.max(0,d);if(!u.side&&d>=u.hp&&u.sv&&u.hp>1){d=u.hp-1;u.sv=0;ev.push({e:'save',id:u.id})}u.hp=Math.max(0,u.hp-d);if(!u.side)G.lost+=d;ev.push({e:'dmg',id:u.id,d,hp:u.hp});if(!u.hp){ev.push({e:'ko',id:u.id});if(u.side&&!(u.k=='run'&&u.lv==1))drop(G,u,ev);gone(G,u,ev)}else{if(rage(u)>r)ev.push({e:'rage',id:u.id});if(u.tr=='boss'&&!u.ph&&G.bp&&u.hp<=u.max/2){u.ph=1;phase(G,u,ev)}}}
+function sink(G,u,x,y,ev){tick(G,'hole');u.x=x;u.y=y;u.hp=0;ev.push({e:'fall',id:u.id});gone(G,u,ev)}
+/* главный ранен наполовину: зовёт своих, жжёт вокруг себя или звереет */
+function phase(G,u,ev){const b=G.bp;ev.push({e:'phase',id:u.id,t:b.t});
+ if(b.k=='call')for(const q of b.u)spawn(G,q,ev);
+ if(b.k=='burn'){const c=[];for(let a=-1;a<2;a++)for(let d=-1;d<2;d++){const x=u.x+a,y=u.y+d;if((a||d)&&inF(x,y)&&!solid(cell(G,x,y))&&cell(G,x,y)!='o'){c.push([x,y]);G.fire[x+','+y]=3}}ev.push({e:'burn',id:u.id,c});for(const [x,y] of c){const h=at(G,x,y);if(h&&!h.side)hurt(G,h,3,ev)}}
+ if(b.k=='roar'){u.mv++;u.dmg++;ev.push({e:'stomp',id:u.id,big:1});for(const h of foes(G,1).filter(h=>near(h,u)==1)){hurt(G,h,1,ev);if(h.hp>0)shove(G,h,Math.sign(h.x-u.x),Math.sign(h.y-u.y),2,ev)}}}
+function spawn(G,q,ev){let b=null;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(free(G,x,y)&&!hot(G,x,y)){const d=Math.abs(x-q[3])*1.1+Math.abs(y-q[4]);if(!b||d<b[0])b=[d,x,y]}if(!b)return;const u=foe(G,[q[0],q[1],q[2],b[1],b[2],q[5],q[6]]);ev.push({e:'spawn',id:u.id,x:u.x,y:u.y});return u}
+/* раз в несколько ходов: маршрутка по дороге или вода из шланга. Ряд известен заранее */
+const hazNow=G=>!!G.hz&&G.turn%G.hz.ev==0,hazIn=G=>G.hz?(G.hz.ev-G.turn%G.hz.ev)%G.hz.ev:-1;
+function hazard(G,ev){const {k,y}=G.hz,bus=k=='bus',L=G.u.filter(u=>u.hp>0&&u.y==y).sort((a,b)=>bus?a.x-b.x:b.x-a.x);if(!bus)ev.push({e:'jet',y});
+ for(const u of L){if(bus)ev.push({e:'bus',y,x:u.x});if(u.side)tick(G,'haz');hurt(G,u,bus?5:1,ev);if(u.hp>0){if(bus){const c=[[u.x,y-1],[u.x,y+1],[u.x+1,y-1],[u.x-1,y-1]].find(c=>free(G,...c)&&!hot(G,...c));if(c){u.x=c[0];u.y=c[1];u.aim=null;ev.push({e:'push',id:u.id,x:u.x,y:u.y})}}else shove(G,u,1,0,2,ev)}}
+ if(bus){ev.push({e:'bus',y,x:GW+2});for(const q in G.fire)if(+q.split(',')[1]==y)delete G.fire[q]}}
 function shove(G,u,dx,dy,n,ev){if(u.k=='bur'||u.np)return;let o=null,g=0,x0=u.x,y0=u.y;const flush=()=>{if(u.x!=x0||u.y!=y0){ev.push({e:'push',id:u.id,x:u.x,y:u.y});x0=u.x;y0=u.y}};
  while(n>0&&g++<12){const X=u.x+dx,Y=u.y+dy,k=cell(G,X,Y);if(solid(k)){o={w:1,X,Y};break}if(k=='o'&&!u.side)break;const v=at(G,X,Y);if(v&&v!=u){o={v};break}u.x=X;u.y=Y;if(k=='o'){flush();return sink(G,u,X,Y,ev)}if(hot(G,X,Y)){flush();hurt(G,u,3,ev);if(u.hp<=0)return}if(k!='i')n--}
  flush();if(o){ev.push({e:'bump',id:u.id,dx,dy});hurt(G,u,2,ev);if(o.v)hurt(G,o.v,2,ev);else smash(G,o.X,o.Y,ev)}}
@@ -114,6 +128,7 @@ function targets(G,u,a){const A=ACT[a];if(A.self)return[[u.x,u.y]];if(A.ob){cons
 function thru(G,a,b){const r=[];let low=0;for(const [x,y] of line(a,b)){const k=cell(G,x,y);if(HIGH.includes(k))break;const u=at(G,x,y);if(u)r.push({x,y,u,low});low=LOW.includes(k)?1:0}return r}
 const can=(G,u,a)=>u.hp>0&&!u.acted&&!(u.cds[a]>0)&&!(AMMO.includes(a)&&u.mag<1)&&!(ACT[a].it&&itemAct(u)!=a)&&!(ACT[a].pw&&(G.kur<COST||powAct(u)!=a));
 function act(G,id,a,x,y,ev,vic){const u=G.u[id],A=ACT[a],s=ev.length;u.acted=1;if(A.it&&--u.it.n<1)u.it=null;if(A.pw)G.kur-=COST;run1(G,u,a,A,x,y,ev,vic);
+ if(A.ob&&ev.slice(s).some(e=>e.e=='dmg'&&G.u[e.id].side))tick(G,'yard');
  if(!A.pw)for(let i=s;i<ev.length;i++){const e=ev[i];if(e.id!=null&&G.u[e.id].side&&(e.e=='dmg'&&e.d>0||e.e=='ko'||e.e=='fall'||e.e=='bump'))G.kur=Math.min(KMAX,G.kur+1)}}
 function bang(G,u,t,d,ev,raw){const r=ray(G,u,t),n=near(u,t);ev.push({e:'shot',id:u.id,x:r.x,y:r.y});if(!r.u)return;const c=r.low&&!raw;hurt(G,r.u,Math.max(1,d-(c?2:0)),ev);if(c)smash(G,r.low[0],r.low[1],ev,1);if(u.gp&&n<=2&&r.u.hp>0)shove(G,r.u,Math.sign(t.x-u.x),Math.sign(t.y-u.y),1,ev)}
 function run1(G,u,a,A,x,y,ev,vic){const id=u.id,t=at(G,x,y),Dm=adm(u,a),dx=Math.sign(x-u.x),dy=Math.sign(y-u.y),adj=()=>foes(G,0).filter(f=>near(u,f)==1),push=(A.push||0)+(A.base&&u.pu||0);
@@ -127,7 +142,7 @@ function run1(G,u,a,A,x,y,ev,vic){const id=u.id,t=at(G,x,y),Dm=adm(u,a),dx=Math.
  if(a=='whl'){ev.push({e:'spin',id,big:1});for(const f of foes(G,0).filter(f=>near(u,f)<=2))hurt(G,f,Dm,ev);return}
  if(a=='spin'){ev.push({e:'spin',id});for(const f of adj())hurt(G,f,Dm,ev);return}
  if(a=='stm'||a=='avl'){ev.push({e:'stomp',id,big:a=='avl'});for(const f of adj()){hurt(G,f,Dm,ev);if(f.hp>0)if(a=='stm'){f.slow=1;ev.push({e:'slow',id:f.id})}else shove(G,f,Math.sign(f.x-u.x),Math.sign(f.y-u.y),2,ev)}return}
- if(a=='jab'||a=='ser'){ev.push({e:'punch',id,x,y});const q=a=='jab'?[Dm,2]:[3+(u.p||0),3,3];q.forEach((d,i)=>{if(t.hp>0){if(i)ev.push({e:'hit2',id,x,y,i});hurt(G,t,d,ev)}});if(push&&t.hp>0)shove(G,t,dx,dy,push,ev);return}
+ if(a=='jab'||a=='ser'){ev.push({e:'punch',id,x,y});const q=a=='jab'?[Dm+duo(G,u,t,ev),2]:[3+(u.p||0)+duo(G,u,t,ev),3,3];q.forEach((d,i)=>{if(t.hp>0){if(i)ev.push({e:'hit2',id,x,y,i});hurt(G,t,d,ev)}});if(push&&t.hp>0)shove(G,t,dx,dy,push,ev);return}
  if(a=='chn'||a=='snd'||a=='hok'){const n=near(u,t);ev.push({e:a=='snd'?'sand':'whip',id,x,y});if(a=='snd')return daze(t,ev);hurt(G,t,Dm,ev);if(n>1&&t.hp>0){for(let q=a=='hok'?n-1:1;q>0&&t.hp>0&&near(u,t)>1;q--)shove(G,t,Math.sign(u.x-t.x),Math.sign(u.y-t.y),1,ev)}return}
  if(a=='chg'){const l=line(u,t),q=l[l.length-2],p=[[u.x,u.y],...l.slice(0,-1)];u.x=q[0];u.y=q[1];const DX=Math.sign(x-u.x),DY=Math.sign(y-u.y);ev.push({e:'charge',id,p},{e:'ram',id,x,y});hurt(G,t,Dm,ev);if(t.hp>0)shove(G,t,DX,DY,push,ev);return}
  if(a=='prc'){const l=thru(G,u,t);const e=l[l.length-1];ev.push({e:'shot',id,x:e.x,y:e.y,th:1});for(const q of l)if(q.u.side)hurt(G,q.u,Math.max(1,Dm-(q.low?2:0)),ev);return}
@@ -141,8 +156,10 @@ function run1(G,u,a,A,x,y,ev,vic){const id=u.id,t=at(G,x,y),Dm=adm(u,a),dx=Math.
  if(a=='tip'){ev.push({e:'kick',id,x,y});G.ob[x+','+y]='l';ev.push({e:'spill',x,y,dx,dy});for(let i=1;i<3;i++){const X=x+dx*i,Y=y+dy*i;if(!inF(X,Y)||solid(cell(G,X,Y))||cell(G,X,Y)=='o')break;G.ob[X+','+Y]='r';const h=at(G,X,Y);if(h)hurt(G,h,A.d,ev)}return}
  if(a=='lit'){ev.push({e:'light',id,x,y});const q=[[x,y]];while(q.length){const [X,Y]=q.pop();if(!'lr'.includes(cell(G,X,Y))||hot(G,X,Y))continue;G.fire[X+','+Y]=3;const h=at(G,X,Y);if(h)hurt(G,h,A.d,ev);q.push([X+1,Y],[X-1,Y],[X,Y+1],[X,Y-1])}return}
  if(A.rng){ev.push({e:'throw',id,x,y,k:a});hurt(G,t,Dm,ev);if(A.stun)daze(t,ev);if(A.push&&t.hp>0)shove(G,t,dx,dy,A.push,ev);return}
- ev.push({e:a=='ram'?'ram':['kas','upp','kdn','liv','hug','dsh'].includes(a)?'punch':a=='swp'?'sweep':a=='kic'?'kicked':a=='crs'?'smash':'swing',id,x,y,w:a=='sbat'?'bat':a=='kas'?'gunb':undefined});hurt(G,t,Dm,ev);if(A.stun||a=='kas')daze(t,ev);
+ ev.push({e:a=='ram'?'ram':['kas','upp','kdn','liv','hug','dsh'].includes(a)?'punch':a=='swp'?'sweep':a=='kic'?'kicked':a=='crs'?'smash':'swing',id,x,y,w:a=='sbat'?'bat':a=='kas'?'gunb':undefined});hurt(G,t,Dm+duo(G,u,t,ev),ev);if(A.stun||a=='kas')daze(t,ev);
  if((a=='swp'||a=='crs')&&t.hp>0){t.slow=1;ev.push({e:'slow',id:t.id})}if(a=='liv'&&t.hp>0){t.wk+=2;ev.push({e:'weak',id:t.id})}if(a=='dsh'){u.moved=0;ev.push({e:'again',id})}if(push&&t.hp>0)shove(G,t,dx,dy,push,ev)}
+/* вдвоём: рядом с врагом стоит ещё кто-то из наших, удар сильнее на 1 */
+const pair=(G,u,t)=>G.u.find(q=>!q.side&&q.hp>0&&q!=u&&near(q,t)==1),duo=(G,u,t,ev)=>{const q=pair(G,u,t);if(!q)return 0;tick(G,'duo');ev.push({e:'duo',id:t.id});return 1};
 function daze(t,ev){if(t.hp>0){t.stun=1;t.aim=null;ev.push({e:'stun',id:t.id})}}
 function aimAll(G,ev){for(const u of G.u)if(u.side&&u.hp>0&&(u.k=='gun'||u.k=='mol'))aim(G,u,ev)}
 const GR=[7,4,7];
@@ -158,13 +175,15 @@ function strike(G,u,ev){const F=foes(G,1);if(!F.length)return;const run=u.k=='ru
  const back=f.hp<=0||near(f,u)>1?0:f.k=='rnd'?1:f.grd&&f.k=='kuv'?2:0;if(back){ev.push({e:f.k=='rnd'?'punch':'swing',id:f.id,x:u.x,y:u.y});hurt(G,u,back,ev)}}
 function flee(G,u,ev){if(u.x==GW-1){u.hp=0;G.fled=1;ev.push({e:'flee',id:u.id});return}let b=null;for(const n of Object.values(reach(G,u,99))){const s=(GW-1-n.x)*20+n.c;if(!b||s<b.s)b={s,n}}const p=track(b.n).slice(0,1+(u.slow?0:u.mv)),q=p[p.length-1];if(p.length>1){u.x=q[0];u.y=q[1];ev.push({e:'cry',id:u.id},{e:'move',id:u.id,p})}}
 /* ход врагов: огонь жжёт, стрелки палят по своей линии, бегут с битами, потом стрелки целятся заново */
-function enemyPhase(G,ev){const E=G.u.filter(u=>u.side);for(const u of G.u)if(!u.side)u.sl=0;
+function enemyPhase(G,ev,fast){for(const u of G.u)if(!u.side)u.sl=0;if(hazNow(G))hazard(G,ev);const E=G.u.filter(u=>u.side);
  for(const u of G.u)if(u.hp>0&&hot(G,u.x,u.y))hurt(G,u,2,ev);
  for(const u of E)if(u.hp>0&&u.k=='gun'&&u.aim){const T={x:u.x+u.aim[0],y:u.y+u.aim[1]},D=power(G,u);u.aim=null;if(u.lv==3){const l=thru(G,u,T),L=line(u,T);let e=[u.x,u.y];for(const c of L){if(HIGH.includes(cell(G,...c)))break;e=c}ev.push({e:'shot',id:u.id,x:e[0],y:e[1],hit:!!l.length,w:'ak'});for(const q of l)hurt(G,q.u,D-(q.low?2:0),ev,1);continue}
   const r=ray(G,u,T);ev.push({e:'shot',id:u.id,x:r.x,y:r.y,hit:!!r.u,w:u.lv==2?'obr':''});if(r.u)hurt(G,r.u,D-(r.low?2:0),ev,1);if(r.u&&r.low)smash(G,r.low[0],r.low[1],ev,1);if(r.u&&u.lv==2&&r.u.hp>0)shove(G,r.u,Math.sign(r.x-u.x),Math.sign(r.y-u.y),1,ev)}
  for(const u of E)if(u.hp>0&&u.k=='mol'&&u.aim){const c=blaze(G,u),D=power(G,u),[x,y]=u.aim;u.aim=null;ev.push({e:'molo',id:u.id,x,y,c});for(const [a,b] of c){G.fire[a+','+b]=Math.max(2,G.fire[a+','+b]||0);const h=at(G,a,b);if(h)hurt(G,h,D,ev)}}
  for(const u of E)if(u.hp>0&&(u.k=='bat'||u.k=='run')&&!u.stun)u.tr=='cow'&&foes(G,0).length==1?flee(G,u,ev):strike(G,u,ev);
- if(foes(G,1).length)aimAll(G,ev);
+ if(fast)return;if(foes(G,1).length)aimAll(G,ev);
  for(const k in G.fire)if(--G.fire[k]<1){delete G.fire[k];if(G.ob[k]=='r')delete G.ob[k]}
- for(const u of G.u){u.moved=u.acted=u.grd=u.stun=u.slow=u.mk=u.ovr=u.dge=u.tnt=0;for(const a in u.cds)if(--u.cds[a]<1)delete u.cds[a]}G.turn++}
+ for(const u of G.u){u.moved=u.acted=u.grd=u.stun=u.slow=u.mk=u.ovr=u.dge=u.tnt=0;for(const a in u.cds)if(--u.cds[a]<1)delete u.cds[a]}G.turn++;
+ // подмога: если на месте выхода стоит наш, не пройдёт и ждёт ещё ход
+ if(foes(G,0).length&&foes(G,1).length)for(const w of G.wv.slice())if(w.t<=G.turn){const h=at(G,w.u[3],w.u[4]);if(h&&!h.side){ev.push({e:'held',id:h.id});continue}G.wv.splice(G.wv.indexOf(w),1);const u=spawn(G,w.u,ev);if(u&&(u.k=='gun'||u.k=='mol'))aim(G,u,ev)}}
 const over=G=>!foes(G,1).length?'lose':!foes(G,0).length?'win':'';
