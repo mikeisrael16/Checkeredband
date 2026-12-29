@@ -83,7 +83,7 @@ const tick=(G,k)=>{if(G.tk&&G.tk.k==k)G.tk.c++},taskDone=G=>!!G.tk&&(G.tk.k=='fa
 function newBattle(M,sq){MAP=M.map;const G={mid:M.id,turn:1,lost:0,kur:0,fled:0,hpx:M.hpx||0,wv:JSON.parse(JSON.stringify(M.wv||[])),hz:M.hz||null,bp:M.bp||null,tk:M.tk?{...M.tk,c:0}:null,ob:{},bhp:{},fire:{},it:M.it.map(([x,y,k])=>({x,y,k})),u:[]};
  sq.forEach((h,i)=>G.u.push(Object.assign(mk(i,0,h.k,h.name,...M.hp[i],h.hp,h.mv),JSON.parse(JSON.stringify(h)),{id:i,max:h.hp,mag:h.mm||0})));
  M.en.forEach(e=>foe(G,e));
- MAP.forEach((r,y)=>[...r].forEach((k,x)=>{if('ABsbt'.includes(k))G.ob[x+','+y]=k;if(k=='b')G.bhp[x+','+y]=2}));G.kur=Math.min(KMAX,sq.reduce((s,h)=>s+(h.k=='max'?2:0)+(h.kk||0),0));aimAll(G,[]);return G}
+ MAP.forEach((r,y)=>[...r].forEach((k,x)=>{if('ABsbt'.includes(k))G.ob[x+','+y]=k;if(k=='b')G.bhp[x+','+y]=2}));G.kur=Math.min(KMAX,sq.reduce((s,h)=>s+(h.k=='max'?2:0)+(h.kk||0),0));if(M.wade>1)G.u.filter(u=>u.side&&u.k!='gun').slice(0,M.wade>2?9:2).forEach(u=>u.slow=1);aimAll(G,[]);return G}
 const mvOf=u=>u.sl?Math.max(1,u.mv-2):u.mv;
 const clone=G=>JSON.parse(JSON.stringify(G)),at=(G,x,y)=>G.u.find(u=>u.hp>0&&u.x==x&&u.y==y),near=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)),foes=(G,s)=>G.u.filter(u=>u.hp>0&&u.side!=s);
 const rage=u=>u.tr!='rage'?0:u.hp<=u.max/3?2:u.hp<=u.max*2/3?1:0,power=(G,u)=>Math.max(1,u.dmg-u.wk+rage(u)+(u.tr=='boss'?0:G.u.some(q=>q.tr=='boss'&&q.hp>0)?1:-1));

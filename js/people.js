@@ -147,6 +147,7 @@ const L={
  zub:{skin:'#e9b48e',hair:'#2f2a2a',hs:'fade',scar:1,beard:1,g:'bus',top:'#6b7a4a',legs:'#3b3f52',tr:'cam',boot:'#30303a',bt:'ber',big:1.18,S:1.1,W:.96},
  gor:{skin:'#efc6a4',hair:'#b0402a',hs:'short',mus:1,g:'koz',top:'#6b3a2c',top2:'#ffd34d',legs:'#2c2f45',boot:'#26262c',bt:'tuf',bag:1,L:1.05,W:.95},
  bor:{skin:'#e8b690',hair:'#8f949e',hs:'bald',brow:'#5a5a60',beard:2,hw:1.12,g:'dub',top:'#8a4a2c',chain:1,bag:1,legs:'#22263a',boot:'#26262c',bt:'tuf',big:1.42,S:1.14,W:1.12,B:20,L:.92,lw:1.12},
+ ohr:{skin:'#eec3a0',hair:'#3a3028',hs:'knit',hat:'#26262c',beard:1,g:'vat',top:'#2c3350',legs:'#3d4256',tr:'cam',boot:'#26262c',bt:'ber',big:1.15,S:1.06},
  mih:{skin:'#eec3a0',hair:'#9aa0ab',hs:'ush',hat:'#6b5442',beard:2,mus:1,g:'svi',top:'#6f7a4a',top2:'#e9dcc0',legs:'#3d4256',boot:'#3d3630',big:1.15,B:8},
  lub:{skin:'#f6cdb0',hair:'#c0442f',hs:'bob',g:'svi',top:'#c6418a',top2:'#ffd34d',chain:1,legs:'#46507a',boot:'#4a4038',big:1.1,B:8},
  zoy:{skin:'#f3d0b3',hair:'#d8c48a',hs:'bob',g:'hal',top:'#f4f7fb',top2:'#7fb0e6',legs:'#7fb0e6',boot:'#eef1f7'},

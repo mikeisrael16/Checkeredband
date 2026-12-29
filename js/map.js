@@ -86,6 +86,7 @@ function drawMap(dt){const m=MS;if(m.go){const g=m.go;let d=dt*400*(SPD<1?20:1);
  for(const [s,v,o,col,b] of TRF){const W=MW+2*ox+300;let x=((o+T*v)%W+W)%W-ox-150;const y=stY(s,x)+(v>0?8:-8),a=Math.atan2(stY(s,x+9)-stY(s,x-9),18)+(v<0?Math.PI:0);cone(x+Math.cos(a)*(b?34:17),y+Math.sin(a)*17,a);carT(X,x,y,a,col,.82,b?{bus:1}:{})}
  puff(702,104,.2);puff(438,300,.6,'#c9d2ff');puff(1168,308,.4);puff(214,96,.8);
  {const p=PL.pust,x=p.x+38,y=p.y+30;X.save();X.globalCompositeOperation='lighter';const r=46+Math.sin(T*13)*6+Math.sin(T*7)*5,g=X.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'rgba(255,150,50,.75)');g.addColorStop(1,'rgba(255,100,20,0)');X.fillStyle=g;X.fillRect(x-60,y-60,120,120);X.restore();for(const [k,f] of [[1,'#f0702e'],[.6,'#ffd34d']]){X.fillStyle=f;sm(X,[[x-10*k,y+4],[x-8*k,y-9*k],[x-3+Math.sin(T*11)*3,y-(25+Math.sin(T*17)*5)*k],[x+6*k,y-12*k],[x+10*k,y+4]]);X.fill()}puff(x,y-22,.1,'#6a6488')}
+ drawTurf();
  // Макс за рулём
  const a=m.a||0,bob=m.go?Math.sin(T*30)*.5:0;cone(m.x+Math.cos(a)*22,m.y+Math.sin(a)*22,a,96);X.strokeStyle='#ffd34d';X.lineWidth=3;X.globalAlpha=.6+.4*Math.sin(T*4);X.beginPath();X.arc(m.x,m.y,25+Math.sin(T*4)*1.5,0,7);X.stroke();X.globalAlpha=1;carT(X,m.x,m.y+bob,a,'#c2273f',1.22);
  X.fillStyle='#fff';for(let i=0;i<70;i++){const x=-ox+((i*97.3+T*(16+i%4*5)+Math.sin(T+i)*12)%(MW+2*ox)),y=-oy+((i*61.7+T*(26+i%5*8))%(AH/sc));X.globalAlpha=.45+i%4*.15;X.beginPath();X.arc(x,y,1.2+i%4*.7,0,7);X.fill()}X.globalAlpha=1}

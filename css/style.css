@@ -81,3 +81,11 @@ button.go{background:var(--red);color:#fff;font-size:1.15em}button.y{background:
 .a.go2{background:var(--yel);max-width:190px;font-size:1.25em}.a.go2 small{font-size:.62em;white-space:normal}#as p.far{flex:1 1 90px;max-width:230px;font-size:.98em}
 
 .ed{margin:-4px 0 -3px}#hud button::after,#und::after{content:'';position:absolute;inset:-5px}#und{position:relative}.tcd{padding:3px 9px}
+
+/* крыша: развитие точки, угрозы */
+.ups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ups button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1px;padding:4px 3px;line-height:1;min-height:92px;border-color:#0b0f24;color:var(--ink)}.ups b{font-weight:400}.ups small{font-size:12.5px;line-height:1.02;opacity:.85}.ups em{font-style:normal;background:var(--yel);border:1.5px solid var(--ink);border-radius:7px;padding:1px 7px;font-size:14px}.ups .pp{color:var(--red);font-style:normal;font-size:13px}.ups button:disabled{opacity:.62}
+.tsk.al{background:#d8342b;border-radius:8px;padding:4px 8px}.tsk.al b{color:#fff}
+.box .who{margin:0 0 7px}.box .who small{color:var(--ink);font-size:1.05em}.box .who em{color:#fff}.box .chips{margin:0 0 8px;justify-content:center}.box .chip{max-width:74px}.box.atk{padding:9px 16px}.box.atk p{line-height:1.1}
+.cap_{text-align:center;background:#dcebff;border:2px solid var(--blu);border-radius:10px;padding:3px 8px}.box .cap_{margin:4px 0 0}.box .cap_ b{color:#2456b8}
+#hs.four .h{width:74px}#hs.four .h.on{width:82px}#hs.four .h .m{width:34px}#hs.four .h .m i{font-size:11.5px;line-height:14px}#hs.four .h canvas{left:-6px}#app.low #hs.four{gap:4px}#app.low #hs.four .h{width:60px}#app.low #hs.four .h.on{width:66px}#app.low #hs.four .h .m{width:29px}#app.low #hs.four .h .m i{font-size:10.5px}#app.low #hs.four .h canvas{left:-13px}#app.big #hs.four .h{width:110px}
+.box.res{padding:9px 18px}.box.res .crs{margin:5px 0}.box.res .crs canvas{width:50px;height:46px}
