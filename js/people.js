@@ -15,7 +15,7 @@ const PZ={
  hit:[-22,-30,30,110,4,90,24,-8,-30,-44,0,60],stun:[30,40,14,10,6,8,24,-14,-14,-44,0,10],ko:[-90,-92,-96,-60,-128,-100,86,84,96,72,0,-90],
  win:[-4,-10,150,170,196,186,14,2,-12,-16,0,190],rel:[12,30,40,110,20,100,14,-6,-14,-20,0,120],fall:[-10,-20,130,160,220,190,40,0,-30,-20,0,190]};
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-const LK=1.7,HK=1.34; /* толще линия и крупнее голова: фигурки маленькие, на телефоне должны читаться */
+let LK=1.7;const HK=1.34; /* толще линия и крупнее голова: фигурки маленькие, на телефоне должны читаться */
 const lw=(c,w)=>{c.lineWidth=w*LK};
 /* пропорции у каждого свои: L ноги, A руки, S плечи, H рост корпуса */
 function fk(p,l={}){const kl=l.L||1,ka=l.A||1,ks=l.S||1,kh=l.H||1,d=(o,a,q)=>[o[0]+Math.sin(a*D)*q,o[1]+Math.cos(a*D)*q],t=p[0]*D+(l.st||0)*D,ux=Math.sin(t),uy=-Math.cos(t),fx=-uy,fy=ux,at=(f,u)=>[f*fx+u*kh*ux,f*fy+u*kh*uy],j={at,pel:[0,0],che:at(0,84),neck:at(2,94)};
@@ -49,7 +49,7 @@ function foot(c,a,s,l){let r=s<-30?s+78:s>35?s+45:90-(s>0?s*.28:0);r=90-r;const 
  else if(k=='ber'){G_([[-12,-22],[10,-22],[13,-7],[30,1],[33,10],[18,12],[-6,12],[-14,8]],l.boot);c.strokeStyle='#8d97b5';lw(c,.9);c.beginPath();for(let i=0;i<3;i++){c.moveTo(4,-18+i*6);c.lineTo(12,-16+i*6)}c.stroke();c.strokeStyle=INK;lw(c,2.6);c.beginPath();c.moveTo(-10,12);c.lineTo(31,12);c.stroke()}
  else if(k=='tuf'){G_([[-11,-7],[5,-9],[16,0],[36,6],[41,11],[18,12],[-6,12],[-13,8]],l.boot);c.strokeStyle='#fff';lw(c,1.3);c.beginPath();c.moveTo(12,2);c.quadraticCurveTo(20,4,27,7);c.stroke()}
  else{G_([[-12,-9],[5,-13],[14,-3],[31,2],[34,10],[18,13],[-6,13],[-15,8]],l.boot);c.fillStyle=l.sole||'#3a6fc4';path(c,[[-13,7],[33,8],[32,13],[-10,13]]);c.fill();c.strokeStyle=INK;lw(c,.9);c.beginPath();c.moveTo(-13,7);c.lineTo(33,8);c.moveTo(8,-7);c.lineTo(14,-9);c.moveTo(12,-4);c.lineTo(18,-6);c.stroke()}c.restore()}
-function head(c,x,y,ang,l,o={}){c.save();c.translate(x,y);c.rotate(ang*D);c.scale((o.k||HK)*(l.hw||1),o.k||HK);const LW=w=>{c.lineWidth=w*(o.lk||1.35)},s=INK,q=(p,k=false)=>{sm(c,p,k);c.stroke()};c.strokeStyle=s;l.sh=l.sh||oh(l.skin,.84);
+function head(c,x,y,ang,l,o={}){c.save();c.translate(x,y);c.rotate(ang*D);c.scale((o.k||HK)*(l.hw||1),o.k||HK);const LW=w=>{c.lineWidth=w*(o.lk||1.5)},s=INK,q=(p,k=false)=>{sm(c,p,k);c.stroke()};c.strokeStyle=s;l.sh=l.sh||oh(l.skin,.84);
  c.fillStyle=l.skin;sm(c,[[-17,-14],[-10,-25],[5,-27],[16,-20],[18,-8],[19,3],[17,13],[12,23],[3,25],[-7,17],[-14,8],[-19,-3]].map(z=>[z[0]+J(.35),z[1]+J(.35)]));c.fill();LW(2.2);c.stroke();
  c.fillStyle=l.sh;c.beginPath();c.moveTo(-14,2);c.quadraticCurveTo(-6,20,6,24);c.quadraticCurveTo(-8,10,-8,-2);c.fill();
  c.fillStyle=l.skin;LW(1.7);sm(c,[[-9,-5],[-4,-7],[-3,0],[-5,7],[-9,4]]);c.fill();c.stroke();
@@ -90,7 +90,7 @@ function cloth(c,a,b,w,k,l){const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)|
  if(k=='tat'){c.strokeStyle='#28406f';lw(c,1.3);c.beginPath();for(let i=0;i<3;i++){c.moveTo(...q(.28+i*.16,.6));c.lineTo(...q(.4+i*.16,0));c.lineTo(...q(.28+i*.16,-.6))}c.stroke()}}
 const cuff=(c,a,b,w,f)=>{const n=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/n,uy=(b[1]-a[1])/n,nx=-uy,ny=ux;c.fillStyle=f;path(c,[[b[0]-ux*7+nx*w,b[1]-uy*7+ny*w],[b[0]+ux*3+nx*w,b[1]+uy*3+ny*w],[b[0]+ux*3-nx*w,b[1]+uy*3-ny*w],[b[0]-ux*7-nx*w,b[1]-uy*7-ny*w]]);c.fill();c.strokeStyle=INK;lw(c,1.3);c.stroke()};
 /* g одежда сверху, tr штаны, bt обувь; big толщина рук, S плечи, W талия, B живот, lw толщина ног */
-function fighter(c,x,y,sc,face,p,l,o={}){const j=fk(p,l);l.sh=l.sh||oh(l.skin,.84);c.save();c.translate(x,y);c.scale(sc*face,sc);
+function fighter(c,x,y,sc,face,p,l,o={}){LK=sc<.6?2.1:1.6;const j=fk(p,l);l.sh=l.sh||oh(l.skin,.84);c.save();c.translate(x,y);c.scale(sc*face,sc);
  c.translate(0,-j.low-(p[10]||0));c.lineJoin=c.lineCap='round';const A=j.at,b=l.big||1,S_=l.S||1,W_=l.W||1,B_=l.B||0,lg_=l.lw||1,tp=l.top,ts=oh(tp,.78),lg=l.legs,ls=oh(lg,.78),sk=l.skin,g=l.g||'oli',bare=g=='may';
  const SL={koz:'lea',den:'den',bus:'camo',puh:'puf',vat:'vat'}[g],CF={koz:'#1d2030',den:'#f1e6d2',dub:'#f1e6d2',oli:l.top2||'#fff',svi:oh(tp,.7),puh:oh(tp,.7),pid:'#fff',vat:oh(tp,.7)}[g];
  const arm=(s,e,h,near)=>{const t=near?tp:oh(tp,.86);if(bare){const f=near?sk:oh(sk,.93);limb(c,e,h,12*b,13*b,8,f,l.sh,0);limb(c,s,e,15*b,16*b,11*b,f,l.sh,near);if(l.tat&&near)cloth(c,s,e,13*b,'tat',l);if(l.band)cuff(c,e,h,9,l.band)}
