@@ -34,7 +34,7 @@ function titleArt(){if(!AH||$('title').hidden)return;const t=$('tc');t.width=AW*
  // клетка: вся ночь нарисована на тетрадном листе
  c.strokeStyle='#9db4ff';c.globalAlpha=.11;c.lineWidth=1;c.beginPath();for(let a=0;a<w;a+=25){c.moveTo(a,0);c.lineTo(a,500)}for(let y=0;y<500;y+=25){c.moveTo(0,y);c.lineTo(w,y)}c.stroke();c.globalAlpha=1;
  // свет фар и буквы города
- const LW_=w*.575,LX=w-LW_-20,LY=418,cs=Math.min(1.15,LW_/560);TB.car=[w-24,488,cs];
+ const bt=document.querySelector('#title .tb'),LX=Math.max(w*.36,(bt.offsetLeft+bt.offsetParent.offsetLeft+bt.offsetWidth+18)/TKK),LW_=Math.min(w-LX-34,760),LY=418,cs=Math.min(1.15,LW_/560);TB.car=[w-24,488,cs];
  c.save();c.globalCompositeOperation='lighter';g=c.createLinearGradient(w-190*cs,460,LX-30,430);g.addColorStop(0,'rgba(255,214,130,.6)');g.addColorStop(1,'rgba(255,200,110,0)');c.fillStyle=g;path(c,[[w-200*cs,452],[LX-60,372],[LX-60,500],[w-200*cs,466]]);c.fill();c.restore();
  c.save();c.globalAlpha=.4;c.fillStyle='#0b0f2c';c.beginPath();c.ellipse(LX+LW_/2,LY+5,LW_/2+16,9,0,0,7);c.fill();c.restore();concrete(c,'НИЖНЕВАРТОВСК',LX,LY,LW_*.725);for(let i=0;i<13;i++){c.fillStyle='#dfe6ff';c.beginPath();c.ellipse(LX+10+i*LW_*.74/13,LY+9,17+R()*12,3+R()*2,0,3.14,6.29);c.fill()}
  // 90-е краской поверх

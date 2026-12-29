@@ -13,7 +13,9 @@ const cx=x=>X0+(x+.5)*CW,fy=y=>Y0+y*CH+47;
 const CAM={x:0,y:0,z:1,tx:0,ty:0,tz:1};let SHK=0,FRZ=0,Hb=84;const shake=a=>{SHK=Math.max(SHK,a)},zoom=(x,y,z)=>{CAM.tx=x;CAM.ty=y;CAM.tz=z;if(CAM.z<1.01){CAM.x=x;CAM.y=y}},unzoom=()=>{CAM.tz=1};
 /* раскладка: игра всегда горизонтальная, поле на весь экран, панель поверх снизу */
 const MW=1250;
-function layout(){const w=innerWidth,h=innerHeight;rot=h>w;AW=Math.max(w,h);AH=Math.min(w,h);const a=$('app');a.style.width=AW+'px';a.style.height=AH+'px';a.style.transform=rot?`translateX(${w}px) rotate(90deg)`:'';a.classList.toggle('big',AH>=600);a.classList.toggle('low',AH<372||AW<720);dpr=Math.min(2,devicePixelRatio||1);Hb=AH>=600?128:AH<372||AW<720?72:84;a.style.setProperty('--hb',Hb+'px');
+/* на низком экране (браузер с адресной строкой) всё рисуется как для высоты HMIN и ужимается целиком: ничего не вылезает */
+const HMIN=384;let UZ=1;
+function layout(){const w=innerWidth,h=innerHeight;rot=h>w;UZ=Math.max(1,HMIN/Math.min(w,h));AW=Math.round(Math.max(w,h)*UZ);AH=Math.round(Math.min(w,h)*UZ);const a=$('app');a.style.width=AW+'px';a.style.height=AH+'px';a.style.transform=(rot?`translateX(${w}px) rotate(90deg) `:'')+(UZ>1?`scale(${1/UZ})`:'');a.classList.toggle('big',AH>=600);a.classList.toggle('low',AW<720);dpr=Math.min(2,(devicePixelRatio||1)/UZ);a.style.setProperty('--vx',AW/100+'px');Hb=AH>=600?128:AW<720?78:88;a.style.setProperty('--hb',Hb+'px');
  view();if(scr=='bat')bgBattle();else if(scr=='map'){bgMap();mapUI()}
  titleArt();if(scr=='bat'&&G)ui();if(scr=='loc')locArt()}
 function view(){const m=scr=='map';cv.width=AW*dpr;cv.height=AH*dpr;if(m){sc=Math.min(AW/MW,AH/548);ox=(AW/sc-MW)/2;oy=(AH/sc-548)*.42;return}sc=Math.min(AW/WW,(AH-Hb)/492);ox=(AW/sc-WW)/2;oy=(AH-Hb)/sc-538}
@@ -156,11 +158,11 @@ function ui(){calc();const my=!busy&&!over(G),u=U(),hs=$('hs'),as=$('as'),ids=HS
  if(GO&&my){const m=u.acted?'Удар уже потрачен':near_.length?`Оттуда достанешь: ${near_.join(', ')}`:'Оттуда пока никого не достать',k='go'+GO+m;if(as.dataset.k!=k){as.dataset.k=k;as.innerHTML=`<button class="a go2" data-a="go"><span>Идти</span><small>или тапни клетку ещё раз</small></button><p class="far">${m}</p>`}}else{
  const key=acts.length?sel+acts.join()+far.length+run+WP(u)+WT(u):'-'+ms;if(as.dataset.k!=key){as.dataset.k=key;as.innerHTML=acts.length?acts.map(a=>`<button class="a${ACT[a].pw?' pw full':''}${ACT[a].it?' ti':''}${ACT[a].ob?' ob':''}" data-a="${a}"><canvas></canvas><span>${ACT[a].n}</span><small></small></button>`).join('')+far:`<p>${ms}</p>`;as.querySelectorAll('.a').forEach(b=>icon(b.querySelector('canvas'),b.dataset.a))}
  as.querySelectorAll('.a').forEach(b=>{const a=b.dataset.a;b.classList.toggle('on',mode==a);b.lastChild.textContent=lab(a)})}
- let t='';const e=info!=null?G.u[info]:null;if(!my)t='';else if(warn)t=`${HS().filter(q=>q.hp>0&&!q.acted).map(q=>q.name).join(' и ')}: удар ещё не потрачен. Точно закончить?`;else if(note)t=note;
+ let t='';const e=info!=null?G.u[info]:null;if(!my)t='';else if(warn)t=`Ещё могут ударить: ${HS().filter(q=>q.hp>0&&!q.acted).map(q=>q.name).join(', ')}. Закончить?`;else if(note)t=note;
  else if(e)t=`${e.name}, ур. ${e.lv}: ${EW[e.k][e.lv-1]}, урон ${power(G,e)}. ${e.stun?'Оглушён, пропустит ход.':ETIP[e.k][e.lv-1]} ${e.tr?TRT[e.tr]:''}${mode?' Тапни ещё раз: удар.':''}`;
  else if(mode)t=ACT[mode].self||ACT[mode].ob?ACT[mode].tip:mode=='thr'?'Тапни, в кого швырнуть, или люк.':mode=='led'?'Кого поднять? Тапни своего.':ACT[mode].tip.split('. ')[0].replace(/\.$/,'')+'. Тапни врага.';
  else if(G.turn==1&&!undo.length&&HS().every(q=>!q.acted))t='Тапни клетку, потом ещё раз: боец пойдёт.';
- $('tip').textContent=t;$('tip').hidden=!t;const hz=hazIn(G),hn=G.hz&&(G.hz.k=='bus'?'маршрутка':G.hz.n?'метель':'шланг');
+ $('tip').textContent=t;$('tip').hidden=!t;$('inf').hidden=!!e&&t.length>60;const hz=hazIn(G),hn=G.hz&&(G.hz.k=='bus'?'маршрутка':G.hz.n?'метель':'шланг');
  $('inf').innerHTML=`<span>Ход ${G.turn}, чужих ${foes(G,0).length}</span><span class="ku" title="Кураж">кураж ${Array.from({length:COST},(_,i)=>`<i class="${i<G.kur?'on':''}"></i>`).join('')}</span>${G.tk&&!t?`<span class="tk${taskDone(G)&&G.tk.k!='fast'?' ok':''}">${G.tk.t}${G.tk.n>1&&G.tk.k!='fast'?` ${Math.min(G.tk.c,G.tk.n)}/${G.tk.n}`:''}</span>`:''}${G.hz&&hz<2?`<span class="hz">${hz?'Через ход':'Сейчас'} ${hn}!</span>`:''}`;
  $('und').disabled=!my||!(undo.length||mode||GO||info!=null);$('end').disabled=!my;$('end').textContent=warn?'Точно?':'Конец хода';$('end').classList.toggle('pulse',my&&HS().every(q=>q.hp<=0||q.acted))}
 
@@ -218,6 +220,6 @@ function draw(dt,rd=dt){CAM.z+=(CAM.tz-CAM.z)*(1-Math.exp(-rd/.13));CAM.x+=(CAM.
  X.fillStyle='#fff';for(let i=0;i<60;i++){const s=1.5+i%4*.8;X.globalAlpha=.55+i%3*.15;X.beginPath();X.arc(-ox+((i*97.3+T*(20+i%5*9)+Math.sin(T+i)*14)%(WW+2*ox)),-oy+((i*61.7+T*(34+i%6*9))%(AH/sc)),s,0,7);X.fill()}X.globalAlpha=1}
 let lt=0;function loop(t){requestAnimationFrame(loop);if(document.hidden||t-lt<30)return;const dt=Math.min(.1,(t-lt)/1000);lt=t;T+=dt;if(!$('title').hidden)return titleDraw();let d=dt;if(FRZ>0){FRZ-=dt;d=0}if(scr=='bat')draw(d,dt);else if(scr=='map')drawMap(dt)}
 
-cv.addEventListener('pointerup',e=>{audio();let x=e.clientX,y=e.clientY;if(rot){const q=x;x=y;y=innerWidth-q}(scr=='map'?tapMap:tap)(x/sc-ox,y/sc-oy)});
+cv.addEventListener('pointerup',e=>{audio();let x=e.clientX,y=e.clientY;if(rot){const q=x;x=y;y=innerWidth-q}x*=UZ;y*=UZ;(scr=='map'?tapMap:tap)(x/sc-ox,y/sc-oy)});
 $('end').onclick=()=>{audio();beep('tap');endTurn()};$('und').onclick=()=>{audio();beep('back');undoIt()};$('bp').onclick=()=>{audio();pause()};
 addEventListener('keydown',e=>{if(scr!='bat'||!G||!$('dlg').hidden||!$('title').hidden)return;const k=e.key;if(k>='1'&&k<='6'){const b=$('as').children[k-1];if(b&&b.dataset.a)pickAct(b.dataset.a)};if(k=='Enter'&&GO)goOn();if(k=='Tab'){e.preventDefault();const o=other();if(o)pickHero(o.id)}if(k=='Escape')undoIt();if(k=='e'||k=='у')endTurn()});
