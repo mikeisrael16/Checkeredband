@@ -1,16 +1,16 @@
 /* ===== ДАННЫЕ ИГРЫ: пацаны, снаряжение, места ===== */
 /* S сила, R меткость от природы; w с чем пришёл */
 const CREW={
- max:{n:'Макс',w:null,hp:12,mv:4,S:0,R:-1,cost:0,role:'Вожак',bio:'Девятнадцать лет. Терять почти нечего, кроме своих.'},
+ max:{n:'Макс',w:null,hp:12,mv:4,S:0,R:-1,cost:0,role:'Вожак',bio:'Двадцать лет, только из армии. Терять почти нечего, кроме своих.'},
  kuv:{n:'Кувалда',w:'bit',hp:14,mv:3,S:0,R:-2,cost:0,role:'Силач',bio:'Держит качалку. Друг детства.'},
- dim:{n:'Димон',w:'mak',hp:10,mv:4,S:-1,R:0,cost:0,role:'Стрелок',bio:'Отслужил, стреляет не думая.'},
+ dim:{n:'Димон',w:'mak',hp:10,mv:4,S:-1,R:0,cost:0,role:'Стрелок',bio:'С Максом с первого класса. Стреляет не думая.'},
  shn:{n:'Шнурок',w:'vel',hp:10,mv:6,S:0,R:-1,cost:300,role:'Шустрый',bio:'Самый быстрый на районе. Дома не ждут.'},
  rnd:{n:'Раунд',w:null,hp:12,mv:4,S:0,R:-2,cost:450,role:'Боксёр',bio:'КМС по боксу. Секцию закрыли, работы нет.'},
  bur:{n:'Бурый',w:'bit',hp:19,mv:2,S:0,R:-2,cost:600,role:'Гора',bio:'Грузчик с овощебазы. Ест за троих.'},
  top:{n:'Тополь',w:'mlk',hp:9,mv:3,S:-2,R:0,cost:700,role:'Снайпер',bio:'Биатлонист. Говорит мало.'}};
 /* опыт до уровня; каждый уровень: +1 здоровье и очко навыка */
-const LV=[0,6,14,24,36,50,66,84],lvOf=x=>{let l=1;while(l<LV.length&&x>=LV[l])l++;return l};
-const SKL={p:{n:'Сила',max:4,c:1,t:'удар +1'},r:{n:'Меткость',max:4,c:1,t:'выстрел +1'},h:{n:'Здоровье',max:4,c:1,t:'здоровье +2'},l:{n:'Ноги',max:1,c:2,t:'шаг +1'}},spare=m=>lvOf(m.xp)-1-m.p-m.r-m.h-m.l*2;
+const LV=[0,6,14,24,36,50,66,84,104,126,150,176],lvOf=x=>{let l=1;while(l<LV.length&&x>=LV[l])l++;return l};
+const SKL={p:{n:'Сила',max:6,c:1,t:'удар +1'},r:{n:'Меткость',max:6,c:1,t:'выстрел +1'},h:{n:'Здоровье',max:6,c:1,t:'здоровье +2'},l:{n:'Ноги',max:2,c:2,t:'шаг +1'}},spare=m=>lvOf(m.xp)-1-m.p-m.r-m.h-m.l*2;
 /* s слот: w оружие, a броня, b обувь, c талисман; v рисунок */
 const GEAR={
  bit:{s:'w',c:'hev',n:'Бита',d:0,pr:100,v:['bat',0]},mak:{s:'w',c:'gun',n:'Макаров',d:0,pr:200,v:['gun',0]},mlk:{s:'w',c:'rif',n:'Мелкашка',d:0,pr:400,v:['rifle',1]},vel:{s:'w',c:'chn',n:'Велоцепь',d:0,pr:100,v:['chain',0]},
@@ -32,11 +32,13 @@ const gdesc=g=>[g.d?`урон +${g.d}`:'',g.hp?`здоровье +${g.hp}`:'',g.
 const learn0=(id,xp)=>TEC[id].filter(t=>t[1]<=lvOf(xp)).map(t=>t[0]);
 const newMan=(id,xp=0)=>({xp,p:0,r:0,h:0,l:0,hurt:0,tec:learn0(id,xp),lrn:null,eq:{w:CREW[id].w,a:null,b:null,c:null}});
 /* сохранения прошлых версий: оружие было у каждого своё */
-function mend(p){if(p.v>=3)return p;for(const id in p.crew){const m=p.crew[id],o=m.wm||{},c=CREW[id],sh=id=='dim'||id=='top';m.r=m.r||0;if(sh){m.r=m.p;m.p=0}m.eq.w=m.eq.w?[m.eq.w,...(o[m.eq.w]||[])].join('+'):c.w?[c.w,...(o['-']||[])].join('+'):null;delete m.wm;m.tec=learn0(id,m.xp);m.lrn=null}p.v=3;return p}
+function mend(p){if(p.v>=4)return p;if(p.v<3||!p.v)for(const id in p.crew){const m=p.crew[id],o=m.wm||{},c=CREW[id],sh=id=='dim'||id=='top';m.r=m.r||0;if(sh){m.r=m.p;m.p=0}m.eq.w=m.eq.w?[m.eq.w,...(o[m.eq.w]||[])].join('+'):c.w?[c.w,...(o['-']||[])].join('+'):null;delete m.wm;m.tec=learn0(id,m.xp);m.lrn=null}p.v=4;p.ch=p.ch||1;p.d=p.d||1;p.rep=p.rep||ownN_(p)*12;p.cars=p.cars||['six'];p.car=p.car||'six';p.def=p.def||[];return p}
+const ownN_=p=>Object.values(p.own||{}).filter(Boolean).length;
 const wName=m=>m.eq.w?GI(m.eq.w).n:'Голые руки',wVis=m=>m.eq.w?[...GI(m.eq.w).v,gm(m.eq.w).join('')]:['none',0,''],wcls=m=>m.eq.w?GI(m.eq.w).c:'fst';
 /* из карточки пацана в бойца */
-function mkHero(id,m){const c=CREW[id],wc=wcls(m),s=wc=='gun'||wc=='rif',lv=lvOf(m.xp),h={cid:id,lk:id,k:id,cat:wc=='rif'?'gun':wc,rif:wc=='rif'?1:0,name:c.n,lv,hp:c.hp+lv-1+m.h*2,mv:c.mv+m.l,rb:id=='top'&&s?1:0,mm:s?4:0,pu:0,kk:0,p:c.S+m.p,r:c.R+m.r,wv:wVis(m),tec:[...m.tec],it:null};
+function mkHero(id,m){const c=CREW[id],wc=wcls(m),s=wc=='gun'||wc=='rif',lv=lvOf(m.xp),h={cid:id,lk:id,k:c.k||id,tl:TEC[id],pw:PW[id],cat:wc=='rif'?'gun':wc,rif:wc=='rif'?1:0,name:c.n,lv,hp:c.hp+lv-1+m.h*2,mv:c.mv+m.l,rb:(c.k||id)=='top'&&s?1:0,mm:s?4:0,pu:0,kk:0,p:c.S+m.p,r:c.R+m.r,wv:wVis(m),tec:[...m.tec],it:null};
  for(const [sl,q] of Object.entries(m.eq))if(q)for(const g of [GI(q),...(sl=='w'?gmods(q):[])]){if(g.d){if(sl!='w'||!s)h.p+=g.d;if(sl!='w'||s)h.r+=g.d}for(const k of ['hp','mv','rb','pu','kk'])h[k]+=g[k]||0;if(s)h.mm+=g.mm||0;for(const k of ['gp','bv','np','sv','sty','ap','sl_','wn'])if(g[k])h[k]=g[k];if(g.med)h.it={k:'med',n:2}}
+ if(h.tec.includes('zhi'))h.hp+=4;if(h.tec.includes('gla')&&(s||wc=='chn'))h.rb++;if(h.tec.includes('zav'))h.kk++;
  return h}
 /* главный урон бойца с этой вещью в руках: для сравнения */
 const dmgWith=(id,m,q)=>{const h=mkHero(id,{...m,eq:{...m.eq,w:q}});return adm(h,wbase(h)[0])+(wbase(h)[0]=='jab'?2:0)};
@@ -60,6 +62,6 @@ const MIS={
   en:[['lys','bat','Кабан',5,2,3,'rage'],['kos','bat','Батон',6,4,2,'cnt'],['kep','run','Чек',7,1,3,'jmp'],['ryz','mol','Факел',6,5,2],['sht','gun','Ценник',9,2,2],['gor','gun','Кассир',9,4,1,'cow'],['bor','gun','Бугор',8,3,3,'boss']]}};
 const CAP=['dvor','stop','wash','mark'];
 /* стрелка на пустыре: повторяется, растёт вместе с бригадой */
-function pustMis(day,al){const N=['Рыжий','Кривой','Банан','Пельмень','Гвоздь','Чирик','Тазик','Жмых'],K=[['kos','bat'],['kep','run'],['zub','bat'],['ryz','mol']],n=Math.min(6,2+al),en=[];for(let i=0;i<n;i++){const g=i==n-1,k=g?['sht','gun']:K[(day+i)%4],lv=Math.max(1,Math.min(3,1+(al+(i+day)%3>>2)));en.push([k[0],k[1],N[(day*3+i)%8],7+(i%2),i,lv,i==0&&day%2?'rage':i==1&&al>2?'cow':al>1&&k[1]=='bat'?((day+i)%2?'shd':'cnt'):al>1&&k[1]=='run'?'jmp':''])}
- const D3=day%3;return{id:'pust',wv:al>1&&D3==1?[{t:3,u:['zub','bat','Опоздавший',9,5,Math.min(3,1+(al>>2))]}]:[],hz:D3==2&&al>1?{k:'jet',y:5,ev:3,n:'Метель'}:null,tk:[{k:'fast',n:6,t:'Управьтесь до 7 хода'},{k:'duo',n:3,t:'Бейте вдвоём с двух сторон'},{k:'yard',n:1,t:'Задень чужого баком или огнём'}][D3],lv:Math.max(1,Math.min(5,al)),n:'Стрелка на пустыре',rew:150+al*60,inc:0,bg:'pust',txt:'Залётные зовут поговорить. Чем сильнее бригада, тем серьёзнее приедут.',map:['..........','..t...t...','....ii....','.s.....b..','....t.....','..........'],hp:[[1,2],[0,4],[0,1]],it:[[3,0,'brick'],[3,4,'bottle']],en}}
+function pustMis(day,al){const N=['Рыжий','Кривой','Банан','Пельмень','Гвоздь','Чирик','Тазик','Жмых'],K=[['kos','bat'],['kep','run'],['zub','bat'],['ryz','mol']],n=Math.min(6,2+al),en=[];for(let i=0;i<n;i++){const g=i==n-1,k=g?['sht','gun']:K[(day+i)%4],lv=Math.max(1,Math.min(5,1+(al+(i+day)%3>>2)));en.push([k[0],k[1],N[(day*3+i)%8],7+(i%2),i,lv,i==0&&day%2?'rage':i==1&&al>2?'cow':al>1&&k[1]=='bat'?((day+i)%2?'shd':'cnt'):al>1&&k[1]=='run'?'jmp':''])}
+ const D3=day%3;return{id:'pust',wv:al>1&&D3==1?[{t:3,u:['zub','bat','Опоздавший',9,5,Math.min(5,1+(al>>2))]}]:[],hz:D3==2&&al>1?{k:'jet',y:5,ev:3,n:'Метель'}:null,tk:[{k:'fast',n:6,t:'Управьтесь до 7 хода'},{k:'duo',n:3,t:'Бейте вдвоём с двух сторон'},{k:'yard',n:1,t:'Задень чужого баком или огнём'}][D3],lv:Math.max(1,Math.min(5,al)),n:'Стрелка на пустыре',rew:150+al*60,inc:0,bg:'pust',txt:'Залётные зовут поговорить. Чем сильнее бригада, тем серьёзнее приедут.',map:['..........','..t...t...','....ii....','.s.....b..','....t.....','..........'],hp:[[1,2],[0,4],[0,1]],it:[[3,0,'brick'],[3,4,'bottle']],en}}
 const SQMAX=5;

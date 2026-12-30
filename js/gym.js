@@ -2,12 +2,14 @@
 let LBG=null,GK=null,GF=0;
 /* x, y ног, куда смотрит, чем занят */
 const GYM={max:[58,404,1,'pull'],top:[160,404,1,'aim'],rnd:[270,404,1,'bag'],kuv:[62,524,1,'press'],shn:[166,524,1,'rope'],bur:[258,524,-1,'curl'],dim:[348,524,-1,'clean']},GS=.47,BAR=236;
+/* новеньким места тех, кого нет, потом середина зала */
+const gymAt=()=>{const r={},l=Object.keys(P.crew),fr=['dim','top','rnd','shn','bur','kuv'].filter(i=>!P.crew[i]).map(i=>GYM[i]);fr.push([112,466,1,'aim'],[214,466,-1,'aim'],[308,466,-1,'squat']);for(const i of l)r[i]=GYM[i]||fr.shift()||[200,466,1,'squat'];return r};let GAT={};
 const tw=(a,b,k)=>mix(PZ[a],PZ[b],k),wave=(t,s)=>.5-.5*Math.cos(t*s);
 /* точка тела на экране */
 const joint=(p,i,k,x,y,f)=>{const j=fk(p,L[i]);return[x+j[k][0]*GS*f,y+(j[k][1]-j.low-(p[10]||0))*GS]};
 const crate=(c,x,y)=>{bx(c,x-24,y-40,48,40,'#a9743f',{w:2,m:0,a:.95});ln(c,x-24,y-26,x+24,y-27,1.6);ln(c,x-24,y-13,x+24,y-12,1.6)};
 const dumb=(c,q,r=8)=>{ln(c,q[0]-13,q[1],q[0]+13,q[1],3.4,INK,1);for(const s of [-1,1]){c.fillStyle='#4a5168';c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.roundRect(q[0]+s*13-4,q[1]-r,8,r*2,2);c.fill();c.stroke()}};
-function gymMan(c,i,t){const m=P.crew[i],[x,y0,f,job0]=GYM[i],V_=wVis(m),gun=['gun','ak','rifle'].includes(V_[0]);let y=y0,p,o={wp:'none',wt:0},after=null;const ph=t+i.charCodeAt(0)*.7;let job=m.hurt?'hurt':m.lrn?'learn':job0;if(job=='aim'&&!gun)job='squat';
+function gymMan(c,i,t){const m=P.crew[i],[x,y0,f,job0]=GAT[i],V_=wVis(m),gun=GUNS.includes(V_[0]);let y=y0,p,o={wp:'none',wt:0},after=null;const ph=t+i.charCodeAt(0)*.7;let job=m.hurt?'hurt':m.lrn?'learn':job0;if(job=='aim'&&!gun)job='squat';
  if(job=='pull'){const k=wave(ph,2.1)**1.4,a=PZ.lift.slice();a[2]=164-60*k;a[4]=168-60*k;a[3]=184+8*k;a[5]=186+8*k;a[6]=16+26*k;a[7]=-8-46*k;a[8]=2+20*k;a[9]=-30-40*k;p=a;const j=fk(p,L[i]);y=BAR-(j.nh[1]-j.low)*GS}
  if(job=='press'){const k=Math.min(1,wave(ph,1.7)*1.5);p=PZ.lift.slice();p[2]=60+104*k;p[4]=50+118*k;p[3]=176+8*k;p[5]=176+10*k;const a=joint(p,i,'nh',x,y,f),b=joint(p,i,'fh',x,y,f),Y=(a[1]+b[1])/2-4,X_=(a[0]+b[0])/2;after=()=>{ln(c,X_-52,Y,X_+52,Y,4,INK,1);for(const s of [-1,1])for(const [d,r] of [[43,19],[50,14]]){c.fillStyle='#4a5168';c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.ellipse(X_+s*d,Y,5,r,0,0,7);c.fill();c.stroke()}}}
  if(job=='bag'){const k=(ph*1.5)%1,h=k>.3&&k<.55;p=k<.3?PZ.punW:h?PZ.pun:PZ.box;GK=GK||{a:0,v:0};if(h&&!GK.h)GK.v+=1.5;GK.h=h}
@@ -26,4 +28,4 @@ function gymDraw(dt){if(!LBG||(FN&1))return;const e=$('lc'),c=e.getContext('2d')
  GK=GK||{a:0,v:0};GK.v+=(-GK.a*22-GK.v*2.4)*.066;GK.a+=GK.v*.066;c.save();c.translate(324,150);c.rotate(-GK.a*.22);ln(c,0,0,0,112,2.6,INK,1);pg(c,[[-17,112],[17,112],[19,226],[-19,226]],'#a8463a',{w:2.2,m:0,a:.95});for(const y of [132,204])ln(c,-18,y,18,y,2.4,'#e8b04a',1);c.restore();
  // турник
  for(const x of [14,108])ln(c,x,BAR-26,x,BAR,4,INK,1);ln(c,8,BAR,114,BAR,5,INK,1);
- const l=Object.keys(P.crew).sort((a,b)=>GYM[a][1]-GYM[b][1]);for(const i of l){seed(9);gymMan(c,i,T)}}
+ GAT=gymAt();const l=Object.keys(P.crew).sort((a,b)=>GAT[a][1]-GAT[b][1]);for(const i of l){seed(9);gymMan(c,i,T)}}
