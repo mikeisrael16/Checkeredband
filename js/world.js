@@ -96,6 +96,6 @@ const EXD=[null,null,[['sek','bat','Секьюрити','shd'],['mod','run','М�
 const DCAP={1:['dvor','stop','wash','mark','pust'],2:['kaz','azs','klub','rest'],3:['skl','pil','ryb','kor'],4:['vok','mot','tam','aer'],5:['kpp','ban','gar','dom']},DOF={};for(const d in DCAP)for(const i of DCAP[d])DOF[i]=+d;
 for(const i in MIS)if(DOF[i]>1){CAP.push(i);MIS[i].ex=EXD[DOF[i]]}
 const HOLD={dvor:'Фикса',stop:'Горелый',wash:'Карбюратор',mark:'Бугор',pust:'Залётные',kaz:'Крупье',azs:'Канистра',klub:'Диджей Лом',rest:'Седой',skl:'Кладовщик',pil:'Сучок',ryb:'Щука',kor:'Адмирал',vok:'Диспетчер',mot:'Роза',tam:'Пломба',aer:'Димон',kpp:'Вахтёр',ban:'Банщик',gar:'Механик',dom:'Артур'};
-const CHP={1:{n:'Чужой район',boss:'mark',need:0},2:{n:'Своя доля',boss:'rest',need:2},3:{n:'Река',boss:'kor',need:3},4:{n:'Пустой сейф',boss:'aer',need:3},5:{n:'Один',boss:'dom',need:3}};
+const CHP={1:{n:'Чужой район',boss:'mark',need:3},2:{n:'Своя доля',boss:'rest',need:2},3:{n:'Река',boss:'kor',need:3},4:{n:'Пустой сейф',boss:'aer',need:3},5:{n:'Один',boss:'dom',need:3}};
 /* уважение: растёт с каждым днём, пока точки ваши */
 const REP=[[0,'Никто'],[25,'Местные'],[90,'Серьёзные'],[220,'Авторитеты'],[450,'Хозяева'],[800,'Легенда']];
