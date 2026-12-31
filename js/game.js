@@ -21,7 +21,7 @@ function pace(ms){if(document.hidden||ms>400)return;FN++;if(ms>46)SLOW++;if(FN>=
 function layout(){const w=innerWidth,h=innerHeight;rot=h>w;UZ=Math.max(1,HMIN/Math.min(w,h));AW=Math.round(Math.max(w,h)*UZ);AH=Math.round(Math.min(w,h)*UZ);const a=$('app');a.style.width=AW+'px';a.style.height=AH+'px';a.style.transform=(rot?`translateX(${w}px) rotate(90deg) `:'')+(UZ>1?`scale(${1/UZ})`:'');a.classList.toggle('big',AH>=600);a.classList.toggle('low',AW<720);dpr=Math.min(DMAX,(devicePixelRatio||1)/UZ);a.style.setProperty('--vx',AW/100+'px');Hb=AH>=600?128:AW<720?78:88;a.style.setProperty('--hb',Hb+'px');
  view();if(scr=='bat')bgBattle();else if(scr=='map'){bgMap();mapUI()}
  titleArt();if(scr=='bat'&&G)ui();if(scr=='loc')locArt()}
-function view(){const m=scr=='map';cv.width=AW*dpr;cv.height=AH*dpr;if(m){sc=Math.min(AW/MW,AH/548);ox=(AW/sc-MW)/2;oy=(AH/sc-548)*.42;return}sc=Math.min(AW/WW,(AH-Hb)/492);ox=(AW/sc-WW)/2;oy=(AH-Hb)/sc-538}
+function view(){const m=scr=='map';cv.width=AW*dpr;cv.height=AH*dpr;if(m){if(MC.x==null)Object.assign(MC,midD(PL[P.at]?PL[P.at].d:1));mclamp(MC);mset();return}sc=Math.min(AW/WW,(AH-Hb)/492);ox=(AW/sc-WW)/2;oy=(AH-Hb)/sc-538}
 function bgBattle(){view();BGM=MCUR;CARK=MCUR.car||'six';BG=document.createElement('canvas');BG.width=cv.width;BG.height=cv.height;const c=BG.getContext('2d');c.setTransform(sc*dpr,0,0,sc*dpr,ox*sc*dpr,oy*sc*dpr);yard(c,-ox,WW+ox,-oy,AH/sc-oy);
  SPR={};for(const k in OBJ){const b=document.createElement('canvas'),W=k=='A'?200:104;b.width=W*sc*dpr;b.height=96*sc*dpr;const q=b.getContext('2d');q.scale(sc*dpr,sc*dpr);q.translate(4,88);seed(k.charCodeAt(0));OBJ[k](q);SPR[k]={b,W}}}
 /* красные чернила остаются на снегу до конца боя */
@@ -224,6 +224,6 @@ function draw(dt,rd=dt){CAM.z+=(CAM.tz-CAM.z)*(1-Math.exp(-rd/.13));CAM.x+=(CAM.
  X.fillStyle='#fff';for(let i=0;i<60;i++){const s=1.5+i%4*.8;X.globalAlpha=.55+i%3*.15;X.beginPath();X.arc(-ox+((i*97.3+T*(20+i%5*9)+Math.sin(T+i)*14)%(WW+2*ox)),-oy+((i*61.7+T*(34+i%6*9))%(AH/sc)),s,0,7);X.fill()}X.globalAlpha=1}
 let lt=0;function loop(t){requestAnimationFrame(loop);if(document.hidden||t-lt<30)return;const dt=Math.min(.1,(t-lt)/1000);pace(t-lt);lt=t;T+=dt;if(SCN)return drawScene();if(!$('title').hidden)return titleDraw();let d=dt;if(FRZ>0){FRZ-=dt;d=0}if(scr=='bat')draw(d,dt);else if(scr=='map')drawMap(dt);else if(scr=='loc'&&LOC=='base')gymDraw(dt)}
 
-cv.addEventListener('pointerup',e=>{audio();let x=e.clientX,y=e.clientY;if(rot){const q=x;x=y;y=innerWidth-q}x*=UZ;y*=UZ;(scr=='map'?tapMap:tap)(x/sc-ox,y/sc-oy)});
+cv.addEventListener('pointerup',e=>{audio();let x=e.clientX,y=e.clientY;if(rot){const q=x;x=y;y=innerWidth-q}x*=UZ;y*=UZ;if(scr!='map')tap(x/sc-ox,y/sc-oy)});
 $('end').onclick=()=>{audio();beep('tap');endTurn()};$('und').onclick=()=>{audio();beep('back');undoIt()};$('bp').onclick=()=>{audio();pause()};
 addEventListener('keydown',e=>{if(scr!='bat'||!G||!$('dlg').hidden||!$('title').hidden)return;const k=e.key;if(k>='1'&&k<='6'){const b=$('as').children[k-1];if(b&&b.dataset.a)pickAct(b.dataset.a)};if(k=='Enter'&&GO)goOn();if(k=='Tab'){e.preventDefault();const o=other();if(o)pickHero(o.id)}if(k=='Escape')undoIt();if(k=='e'||k=='у')endTurn()});
