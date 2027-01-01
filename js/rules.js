@@ -9,7 +9,7 @@ const ACT={
  /* Макс */
  kic:{n:'С ноги',d:3,push:1,base:1,tip:'3 урона, отбрасывает на клетку. Об стену или другого врага ещё 2.'},
  swp:{n:'Подсечка',d:2,tip:'2 урона вплотную, и враг один ход не сойдёт с места.'},
- duck:{n:'Пригнуться',self:1,tip:'До твоего хода урон меньше на 2.'},
+ duck:{n:'Защита',self:1,tip:'До твоего хода урон меньше на 2.'},
  led:{n:'Вперёд!',d:0,rng:4,cd:4,ally:1,tip:'Поднять своего до 4 клеток: кто уже ударил, бьёт ещё раз.'},
  cov:{n:'Прикрою',self:1,tip:'Сам и все свои рядом получают на 2 меньше до твоего хода.'},
  nav:{n:'Навал',d:4,self:1,pw:1,tip:'Все разом: 4 урона каждому чужому, рядом с которым стоит кто-то из ваших.'},
@@ -56,21 +56,23 @@ const ACT={
  brk:{n:'Кирпич',d:3,rng:4,push:1,it:1,tip:'Бросок до 4 клеток: 3 урона и отбрасывает.'},
  btl:{n:'Бутылка',d:2,rng:4,it:1,stun:1,tip:'Бросок до 4 клеток: 2 урона и оглушает.'},
  tbat:{n:'Метнуть',d:4,rng:4,it:1,tip:'Метнуть чужую биту до 4 клеток: 4 урона.'},
- sbat:{n:'Чужая бита',d:4,push:1,it:1,tip:'4 урона вплотную, отбрасывает. Хватит на 2 удара.'},
- gun2:{n:'Чужой ствол',d:4,rng:6,it:1,tip:'4 урона до 6 клеток. В нём 2 патрона.'},
+ sbat:{n:'Бита',d:4,push:1,it:1,tip:'4 урона вплотную, отбрасывает. Хватит на 2 удара.'},
+ gun2:{n:'Ствол',d:4,rng:6,it:1,tip:'4 урона до 6 клеток. В нём 2 патрона.'},
  /* двор */
  car:{n:'Машина',d:6,ob:1,tip:'Столкнуть «шестёрку»: 6 урона всем в ряду, лавки в щепки.'},
  tip:{n:'Бак',d:2,ob:1,tip:'Опрокинуть бак: мусор высыпется на 2 клетки. Потом его можно поджечь.'},
  lit:{n:'Поджечь',d:3,ob:1,tip:'Мусор горит 3 хода: чужие через огонь не пойдут, а кого толкнёшь, обожжёт на 3.'}};
 const TRT={boss:'Главный: пока стоит, остальные бьют на 1 сильнее. Через ход кричит «Взять его!».',rage:'Бешеный: чем сильнее ранен, тем больнее бьёт.',cow:'Трус: останется один, побежит со двора.',shd:'С крышкой: первый удар за ход гасит полностью. Начинай со слабого.',cnt:'Даёт сдачи: ударишь вплотную и он устоит рядом, получишь 2 в ответ. Бей издали или отбрасывай.',jmp:'Вёрткий: после удара вплотную отскакивает. Оглуши или прижми.',arm:'В бронежилете: каждый удар и пуля слабее на 2. Люк, маршрутка и огонь помогут.',med:'Лекарь: в конце хода подлечит самого раненого рядом. Вырубай первым.',opt:'Снайпер: достаёт через весь двор, низкое укрытие не спасает. Сбей ему прицел или встань за машину.'};
 /* свои приёмы: [приём, с какого уровня учится]. Первого уровня знают сразу. PW мощный приём */
-const TEC={max:[['swp',1],['duck',1],['led',2],['cov',4]],kuv:[['ram',1],['grd',1],['spin',2],['crs',4]],dim:[['duck',1],['leg',2],['ovr',4]],shn:[['dsh',1],['duck',1],['snd',2],['hok',4]],rnd:[['upp',1],['dge',1],['kdn',2],['liv',4]],bur:[['hug',1],['wal',1],['stm',2],['chg',4]],top:[['duck',1],['leg',1],['prc',2],['mrk',4]]};
+const TEC={max:[['swp',1],['led',2],['cov',4]],kuv:[['ram',1],['spin',2],['crs',4]],dim:[['kas',1],['leg',2],['ovr',4]],shn:[['dsh',1],['snd',2],['hok',4]],rnd:[['upp',1],['kdn',2],['liv',4]],bur:[['hug',1],['stm',2],['chg',4]],top:[['leg',1],['kas',1],['prc',2],['mrk',4]]};
+/* защита есть у каждого, учить её не надо */
+const DFN={kuv:'grd',rnd:'dge',bur:'wal'},defOf=u=>DFN[u.k]||'duck';
 const PW={max:'nav',kuv:'thr',dim:'dup',shn:'whl',rnd:'ser',bur:'avl',top:'hds'};
 /* хитрости: работают сами, учить может каждый */
 const TRKS={zak:{n:'Закалка',lv:3,tip:'Первый удар в каждом бою слабее на 3.'},dob:{n:'Добивание',lv:3,tip:'Удар сильнее на 2, если у врага осталось меньше половины здоровья.'},zhi:{n:'Живучий',lv:4,tip:'Здоровье больше на 4.'},gla:{n:'Меткий глаз',lv:4,tip:'Любой ствол и цепь достают на клетку дальше.'},zav:{n:'Заводила',lv:6,tip:'Бой начинается с куражом +1.'},dyh:{n:'Второе дыхание',lv:5,tip:'Вырубил врага: можно снова идти в этом же ходу.'}};
 /* что должно быть в руках */
-const NEED={spin:'hev',crs:'hev',leg:'gun',ovr:'gun',prc:'gun',mrk:'gun',dup:'gun',hds:'gun',hok:'chn',whl:'chn'},NEEDN={hev:'железо',gun:'ствол',chn:'цепь'};
-const wbase=u=>u.cat=='gun'?[u.rif?'snp':'gun','kas']:u.cat=='hev'?['bat']:u.cat=='chn'?['chn']:[u.k=='rnd'?'jab':'kic'],needOk=(u,a)=>!NEED[a]||NEED[a]==u.cat,knows=(u,a)=>!!u.tec&&u.tec.includes(a);
+const NEED={kas:'gun',spin:'hev',crs:'hev',leg:'gun',ovr:'gun',prc:'gun',mrk:'gun',dup:'gun',hds:'gun',hok:'chn',whl:'chn'},NEEDN={hev:'железо',gun:'ствол',chn:'цепь'};
+const wbase=u=>u.cat=='gun'?[u.rif?'snp':'gun']:u.cat=='hev'?['bat']:u.cat=='chn'?['chn']:[u.k=='rnd'?'jab':'kic'],needOk=(u,a)=>!NEED[a]||(u.ws?u.ws.some(k=>k.cat==NEED[a]):NEED[a]==u.cat),knows=(u,a)=>!!u.tec&&u.tec.includes(a);
 const PASS={max:'Ведёт за собой: пока он в деле, бой начинается с куражом 2.',kuv:'Толстокожий: каждый удар по нему на 1 слабее.',dim:'Служивый: перезаряжает на ходу, удар на это не тратит.',shn:'Юркий: пули бьют его на 2 слабее.',rnd:'Реакция: кто ударил вплотную, сразу получает 1 в ответ.',bur:'Гора: его не сдвинуть с места ни молотом, ни обрезом.',top:'Охотник: любой ствол бьёт у него на клетку дальше.'};
 const SHOT=['gun','leg','gun2','dup','snp','prc','hds','ovr','mrk'],AMMO=['gun','leg','snp','prc'],adm=(u,a)=>ACT[a].d&&!ACT[a].ob?Math.max(1,ACT[a].d+(SHOT.includes(a)?u.r||0:u.p||0)):ACT[a].d;
 /* чужие: [здоровье, шаг, урон] по уровням и чем вооружены */
@@ -90,7 +92,7 @@ function posOf(M,n){const l=M.hp.map(q=>[...q]).slice(0,n),us=new Set([...l,...M
 function extra(M,n){const r=[],lv=Math.max(1,Math.min(5,Math.round(M.en.reduce((s,e)=>s+e[5],0)/M.en.length))),us=new Set([...M.en.map(e=>e[3]+','+e[4]),...M.it.map(q=>q[0]+','+q[1])]),K=M.ex||[['zub','bat','Свояк','shd'],['kep','run','Шустрик','jmp'],['kos','bat','Кум','cnt']];for(let i=0;i<n-3&&i<3;i++){let b=null;for(let y=0;y<GH;y++)for(let x=5;x<GW;x++)if('.i'.includes(M.map[y][x])&&!us.has(x+','+y)){const d=Math.abs(x-7)+Math.abs(y-(i*3+1)%6)+(us.has(x+','+(y-1))?3:0)+(us.has(x+','+(y+1))?3:0);if(!b||d<b[0])b=[d,x,y]}if(!b)break;us.add(b[1]+','+b[2]);const k=K[(i+M.lv)%3];r.push([k[0],k[1],k[2],b[1],b[2],lv,k[3]])}return r}
 /* M: место из списка MIS, sq: готовые бойцы */
 function newBattle(M,sq){MAP=M.map;const HP=posOf(M,sq.length),G={mid:M.id,lv:M.lv||1,ord:null,turn:1,lost:0,kur:0,fled:0,hpx:M.hpx||0,bx:M.bx||0,wv:JSON.parse(JSON.stringify(M.wv||[])),hz:M.hz||null,bp:M.bp||null,tk:M.tk?{...M.tk,c:0}:null,ez:M.ez||0,pol:M.pol?JSON.parse(JSON.stringify(M.pol)):null,ob:{},bhp:{},fire:{},it:M.it.map(([x,y,k])=>({x,y,k})),u:[]};
- sq.forEach((h,i)=>G.u.push(Object.assign(mk(i,0,h.k,h.name,...HP[i],h.hp,h.mv),JSON.parse(JSON.stringify(h)),{id:i,max:h.hp,mag:h.mm||0})));
+ sq.forEach((h,i)=>G.u.push(Object.assign(mk(i,0,h.k,h.name,...HP[i],h.hp,h.mv),JSON.parse(JSON.stringify(h)),{id:i,max:h.hp,mag:h.mm||0})));for(const u of G.u)if(u.ws)for(const k of u.ws)k.mag=k.mm||0;
  [...M.en,...extra(M,sq.filter(h=>h.cid).length)].forEach(e=>foe(G,e));
  MAP.forEach((r,y)=>[...r].forEach((k,x)=>{if('ABsbt'.includes(k))G.ob[x+','+y]=k;if(k=='b')G.bhp[x+','+y]=2}));G.kur=Math.min(KMAX,sq.reduce((s,h)=>s+(h.k=='max'?2:0)+(h.kk||0),0));if(M.wade>1)G.u.filter(u=>u.side&&u.k!='gun').slice(0,M.wade>2?9:2).forEach(u=>u.slow=1);aimAll(G,[]);return G}
 const mvOf=u=>u.sl?Math.max(1,u.mv-2):u.mv;
@@ -100,8 +102,18 @@ const free=(G,x,y)=>inF(x,y)&&!solid(cell(G,x,y))&&cell(G,x,y)!='o'&&!at(G,x,y);
 function reach(G,u,mv){const d={},q=[[u.x,u.y]];d[u.x+','+u.y]={c:0,p:null,x:u.x,y:u.y};while(q.length){const [x,y]=q.shift(),n=d[x+','+y];if(n.c>=mv)continue;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,k=X+','+Y;if(d[k]||!free(G,X,Y)||hot(G,X,Y))continue;d[k]={c:n.c+1,p:n,x:X,y:Y};q.push([X,Y])}}return d}
 const track=n=>{const r=[];for(;n;n=n.p)r.unshift([n.x,n.y]);return r};
 /* шаг героя: заодно подбирает предмет */
-function step(G,u,x,y){u.x=x;u.y=y;u.moved=1;const i=G.it.findIndex(t=>t.x==x&&t.y==y);if(i<0)return null;const k=G.it[i].k;if(k=='gun'&&u.cat=='gun'){u.mag+=3;G.it.splice(i,1);return 'ammo'}if(u.it)return 'full';u.it={k,n:k=='gun'||(k=='bat'&&u.cat!='hev')?2:1};G.it.splice(i,1);return k}
-const itemAct=u=>u.it?{brick:'brk',bottle:'btl',bat:u.cat=='hev'?'tbat':'sbat',gun:'gun2',med:'med'}[u.it.k]:null,powAct=u=>{const p=u.pw||PW[u.k];return!u.solo&&needOk(u,p)?p:{gun:'dup',hev:'avl',chn:'whl',fst:'ser'}[u.cat]},acts4=u=>[...wbase(u),...(u.tl||TEC[u.k]).filter(t=>(u.tec?u.tec.includes(t[0]):t[1]<=u.lv)&&needOk(u,t[0])).map(t=>t[0])];
+function step(G,u,x,y){u.x=x;u.y=y;u.moved=1;const i=G.it.findIndex(t=>t.x==x&&t.y==y);if(i<0)return null;const k=G.it[i].k;if(k=='med'){u.bd=(u.bd||0)+1;G.it.splice(i,1);return k}const g=k=='gun'?(u.ws?u.ws.findIndex(q=>q.cat=='gun'):u.cat=='gun'?0:-1):-1;if(g>=0){if(!u.ws||g==u.wi)u.mag+=3;else u.ws[g].mag+=3;G.it.splice(i,1);return 'ammo'}if(u.it)return 'full';u.it={k,n:G.it[i].n||(k=='gun'||(k=='bat'&&cat0(u)!='hev')?2:1)};G.it.splice(i,1);return k}
+/* --- что у бойца под рукой: два оружия, одна способность, кураж и защита ---
+ ws два набора «оружие и всё, что от него зависит», wi какой сейчас в руках. arm меняет оружие, хода это не стоит */
+const KF=['cat','rif','mm','mag','p','r','rb','pu','gp','sty','ap','sl_','wn','wv'],cat0=u=>u.ws?u.ws[0].cat:u.cat;
+function arm(u,i){if(!u.ws||u.wi==i||!u.ws[i])return;u.ws[u.wi].mag=u.mag;for(const f of KF)u[f]=u.ws[i][f];u.wi=i}
+const withKit=(u,i,f)=>{const o=u.wi;arm(u,i);const r=f();arm(u,o);return r};
+/* каким оружием делается приём: тем, которое ему нужно, а если всё равно, тем, что бьёт сильнее */
+function kitFor(u,a){if(!u.ws)return 0;if(NEED[a])return u.ws.findIndex(k=>k.cat==NEED[a]);const f=SHOT.includes(a)?'r':'p';return u.ws.reduce((b,k,i)=>k[f]>u.ws[b][f]?i:b,0)}
+const itemAct=u=>u.it?{brick:'brk',bottle:'btl',bat:cat0(u)=='hev'?'tbat':'sbat',gun:'gun2'}[u.it.k]:null,powAct=u=>{const p=u.pw||PW[u.k];return!u.solo&&needOk(u,p)?p:{gun:'dup',hev:'avl',chn:'whl',fst:'ser'}[cat0(u)]};
+const wAct=(u,i)=>{const k=u.ws?u.ws[i]:u,m=!u.ws||i==u.wi?u.mag:k.mag;return k.cat=='gun'&&m<1?'rel':wbase({k:u.k,cat:k.cat,rif:k.rif})[0]};
+/* ячейки бойца по порядку. Подобранная вещь занимает место второго оружия, пока не кончится */
+function slots(u){const r=[{s:'w0',a:wAct(u,0),w:0}],it=itemAct(u);if(it)r.push({s:'it',a:it,w:kitFor(u,it)});else if(u.ws&&u.ws[1])r.push({s:'w1',a:wAct(u,1),w:1});if(u.sp&&needOk(u,u.sp))r.push({s:'sp',a:u.sp,w:kitFor(u,u.sp)});const p=powAct(u);r.push({s:'pw',a:p,w:kitFor(u,p)},{s:'df',a:defOf(u),w:u.wi||0});if(u.bd>0)r.push({s:'bd',a:'med',w:u.wi||0});return r}
 function line(a,b){const dx=b.x-a.x,dy=b.y-a.y,n=Math.max(Math.abs(dx),Math.abs(dy)),r=[];for(let i=1;i<=n;i++)r.push([Math.round(a.x+dx*i/n),Math.round(a.y+dy*i/n)]);return r}
 /* пуля летит до точки и попадает в первого на пути */
 function ray(G,a,b){let low=null,last=[a.x,a.y];for(const [x,y] of line(a,b)){const k=cell(G,x,y);if(HIGH.includes(k))return{x,y,u:null,low:null};const u=at(G,x,y);if(u)return{x,y,u,low};low=LOW.includes(k)?[x,y]:null;last=[x,y]}return{x:last[0],y:last[1],u:null,low:null}}
@@ -140,8 +152,8 @@ function targets(G,u,a){const A=ACT[a];if(A.self)return[[u.x,u.y]];if(A.ob){cons
  return foes(G,u.side).filter(f=>{const d=near(u,f);if(!A.rng)return d==1;if(d>rg)return false;if(a=='prc')return thru(G,u,f).some(q=>q.u==f);if(ray(G,u,f).u!=f)return false;if(a=='chg')return d>1&&line(u,f).slice(0,-1).every(([x,y])=>free(G,x,y)&&!hot(G,x,y));return true}).map(f=>[f.x,f.y])}
 /* сквозной выстрел: все по линии до глухого укрытия */
 function thru(G,a,b){const r=[];let low=0;for(const [x,y] of line(a,b)){const k=cell(G,x,y);if(HIGH.includes(k))break;const u=at(G,x,y);if(u)r.push({x,y,u,low});low=LOW.includes(k)?1:0}return r}
-const can=(G,u,a)=>u.hp>0&&!u.acted&&!(u.cds[a]>0)&&!(AMMO.includes(a)&&u.mag<1)&&!(ACT[a].it&&itemAct(u)!=a)&&!(ACT[a].pw&&(G.kur<COST||powAct(u)!=a));
-function act(G,id,a,x,y,ev,vic){const u=G.u[id],A=ACT[a],s=ev.length;u.acted=1;if(A.it&&--u.it.n<1)u.it=null;if(A.pw)G.kur-=COST;if(SHOT.includes(a)&&a!='ovr'&&a!='mrk')noise(G,ev);const t0=at(G,x,y);CUR=u;RAW=A.ob?1:0;run1(G,u,a,A,x,y,ev,vic);RAW=0;
+const can=(G,u,a)=>u.hp>0&&!u.acted&&!(u.cds[a]>0)&&!(AMMO.includes(a)&&u.mag<1)&&!(ACT[a].it&&(a=='med'?!(u.bd>0):itemAct(u)!=a))&&!(ACT[a].pw&&(G.kur<COST||powAct(u)!=a));
+function act(G,id,a,x,y,ev,vic){const u=G.u[id],A=ACT[a],s=ev.length;u.acted=1;if(a=='med')u.bd--;else if(A.it&&--u.it.n<1)u.it=null;if(A.pw)G.kur-=COST;if(SHOT.includes(a)&&a!='ovr'&&a!='mrk')noise(G,ev);const t0=at(G,x,y);CUR=u;RAW=A.ob?1:0;run1(G,u,a,A,x,y,ev,vic);RAW=0;
  if(!A.rng&&!A.self&&!A.ob&&a!='thr'&&t0&&t0.side)react(G,u,t0,ev);CUR=null;if((knows(u,'dyh')||u.solo)&&u.hp>0&&u.moved&&ev.slice(s).some(e=>(e.e=='ko'||e.e=='fall')&&G.u[e.id].side)){u.moved=0;ev.push({e:'again',id})}if(u.solo&&!u.sec&&u.hp>0&&u.acted){u.sec=1;u.acted=0;ev.push({e:'again',id,s:1})}
  if(A.ob&&ev.slice(s).some(e=>e.e=='dmg'&&G.u[e.id].side))tick(G,'yard');
  if(!A.pw)for(let i=s;i<ev.length;i++){const e=ev[i];if(e.id!=null&&G.u[e.id].side&&(e.e=='dmg'&&e.d>0||e.e=='ko'||e.e=='fall'||e.e=='bump'))G.kur=Math.min(KMAX,G.kur+1)}}
@@ -188,7 +200,7 @@ function order(G,ev){G.ord=null;const b=G.u.find(q=>q.tr=='boss'&&q.hp>0);if(!b|
 function risky(G,u,n){if(u.lv<2)return 0;let s=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(inF(n.x+a,n.y+b)&&gnd(n.x+a,n.y+b)=='o')s=2.5;if(G.hz&&n.y==G.hz.y&&(G.turn+1)%G.hz.ev==0)s+=6;const c=Object.keys(G.ob).find(k=>G.ob[k]=='A');if(c&&+c.split(',')[1]==n.y&&ours(G).some(strong))s+=1.5;return s}
 function aimAll(G,ev){for(const u of G.u)if(u.side&&u.hp>0&&(u.k=='gun'||u.k=='mol'))aim(G,u,ev)}
 const GR=[7,4,7];
-function aim(G,u,ev){const mv=u.slow?0:u.mv,ml=u.k=='mol',R=ml?5:u.tr=='opt'?10:GR[u.w-1];let best=null;for(const n of Object.values(reach(G,u,mv))){u.x=n.x;u.y=n.y;let s=-n.c*.1-(hot(G,n.x,n.y)?9:0),h=null,m=99;for(const f of foes(G,u.side)){const d=near(u,f);m=Math.min(m,d);if(d<=R){let v=0;if(ml)v=d>1?8+foes(G,u.side).filter(q=>q!=f&&near(q,f)==1).length*2-mates(G,u.side).filter(q=>near(q,f)<=(u.w>1?1:0)).length*2:0;else{const r=ray(G,u,f);if(r.u==f)v=(r.low&&u.tr!='opt'?3:9)+(f.cat=='gun'?1:0)+(G.ord==f.id?4:0)}if(v>0&&(!h||v>h.v))h={v,f}}}s+=(h?h.v:0)-risky(G,u,n)*.6;const w=u.k=='gun'&&u.w==2?2:3;s+=m<w?-2.5*(w-m):-(m*.15);if(!best||s>best.s)best={s,n,h}}
+function aim(G,u,ev){const mv=u.slow?0:u.mv,ml=u.k=='mol',R=ml?5:u.tr=='opt'?10:GR[u.w-1];let best=null;for(const n of Object.values(reach(G,u,mv))){u.x=n.x;u.y=n.y;let s=-n.c*.1-(hot(G,n.x,n.y)?9:0),h=null,m=99;for(const f of foes(G,u.side)){const d=near(u,f);m=Math.min(m,d);if(d<=R){let v=0;if(ml)v=d>1?8+foes(G,u.side).filter(q=>q!=f&&near(q,f)==1).length*2-mates(G,u.side).filter(q=>near(q,f)<=(u.w>1?1:0)).length*2:0;else{const r=ray(G,u,f);if(r.u==f)v=(r.low&&u.tr!='opt'?3:9)+((f.ws?f.ws.some(k=>k.cat=='gun'):f.cat=='gun')?1:0)+(G.ord==f.id?4:0)}if(v>0&&(!h||v>h.v))h={v,f}}}s+=(h?h.v:0)-risky(G,u,n)*.6;const w=u.k=='gun'&&u.w==2?2:3;s+=m<w?-2.5*(w-m):-(m*.15);if(!best||s>best.s)best={s,n,h}}
  u.x=best.n.x;u.y=best.n.y;const p=track(best.n);if(p.length>1)ev.push({e:'move',id:u.id,p});u.aim=best.h?(ml?[best.h.f.x,best.h.f.y]:[best.h.f.x-u.x,best.h.f.y-u.y]):null;ev.push({e:'aim',id:u.id})}
 /* куда ляжет огонь поджигателя */
 function blaze(G,u){if(!u.aim)return[];const [x,y]=u.aim,r=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((u.w==1?!a&&!b:u.w==2?!a||!b:1)&&inF(x+a,y+b)&&!solid(cell(G,x+a,y+b))&&cell(G,x+a,y+b)!='o')r.push([x+a,y+b]);return r}

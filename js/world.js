@@ -3,7 +3,7 @@
 Object.assign(CREW,{
  lis:{n:'Лиса',k:'shn',w:'ngn',hp:12,mv:5,S:-2,R:0,cost:1500,d:2,role:'Стреляет с ходу',bio:'Работала крупье. Знает, кто сколько должен.'},
  bot:{n:'Боцман',k:'bur',w:'mtz',hp:20,mv:3,S:1,R:-2,cost:2600,d:3,role:'Якорь',bio:'Двадцать лет на буксире. Буксир распилили.'}});
-Object.assign(TEC,{lis:[['dsh',1],['duck',1],['snd',2],['ovr',4]],bot:[['ram',1],['wal',1],['hok',2],['stm',4]]});
+Object.assign(TEC,{lis:[['dsh',1],['snd',2],['ovr',4]],bot:[['ram',1],['hok',2],['stm',4]]});
 Object.assign(PW,{lis:'dup',bot:'whl'});
 Object.assign(PASS,{lis:'Юркая: пули бьют её на 2 слабее.',bot:'Якорь: его не сдвинуть с места.'});
 /* --- железо и вещи новых районов. t в каком районе продаётся, u только с боссов --- */
