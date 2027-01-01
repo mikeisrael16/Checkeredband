@@ -18,7 +18,7 @@ const HMIN=384;let UZ=1;
 let DMAX=3,SLOW=0,FN=0;
 /* следим за скоростью: 40 медленных кадров из 60, и чёткость на ступень ниже */
 function pace(ms){if(document.hidden||ms>400)return;FN++;if(ms>46)SLOW++;if(FN>=60){if(SLOW>40&&dpr>1.6&&!busy){DMAX=Math.max(1.5,dpr-.6);layout()}FN=SLOW=0}}
-function layout(){const w=innerWidth,h=innerHeight;rot=h>w;UZ=Math.max(1,HMIN/Math.min(w,h));AW=Math.round(Math.max(w,h)*UZ);AH=Math.round(Math.min(w,h)*UZ);const a=$('app');a.style.width=AW+'px';a.style.height=AH+'px';a.style.transform=(rot?`translateX(${w}px) rotate(90deg) `:'')+(UZ>1?`scale(${1/UZ})`:'');a.classList.toggle('big',AH>=600);a.classList.toggle('low',AW<720);dpr=Math.min(DMAX,(devicePixelRatio||1)/UZ);a.style.setProperty('--vx',AW/100+'px');Hb=AH>=600?128:AW<720?78:88;a.style.setProperty('--hb',Hb+'px');
+function layout(){const w=innerWidth,h=innerHeight;rot=h>w;UZ=Math.max(1,HMIN/Math.min(w,h));AW=Math.round(Math.max(w,h)*UZ);AH=Math.round(Math.min(w,h)*UZ);const a=$('app');a.style.width=AW+'px';a.style.height=AH+'px';a.style.transform=(rot?`translateX(${w}px) rotate(90deg) `:'')+(UZ>1?`scale(${1/UZ})`:'');a.classList.toggle('big',AH>=600);a.classList.toggle('low',AW<720);a.classList.toggle('sht',AH<400);dpr=Math.min(DMAX,(devicePixelRatio||1)/UZ);a.style.setProperty('--vx',AW/100+'px');Hb=AH>=600?128:AW<720?78:88;a.style.setProperty('--hb',Hb+'px');
  view();if(scr=='bat')bgBattle();else if(scr=='map'){bgMap();mapUI()}
  titleArt();if(scr=='bat'&&G)ui();if(scr=='loc')locArt()}
 function view(){const m=scr=='map';cv.width=AW*dpr;cv.height=AH*dpr;if(m){if(MC.x==null)Object.assign(MC,midD(PL[P.at]?PL[P.at].d:1));mclamp(MC);mset();return}sc=Math.min(AW/WW,(AH-Hb)/492);ox=(AW/sc-WW)/2;oy=(AH-Hb)/sc-538}
@@ -31,16 +31,16 @@ function splat(x,y,n=7,r=6,col='#c7251f'){if(!BG)return;const c=BG.getContext('2
    На высоких экранах над полем и так пусто, там остаётся обычная строка */
 const hudFree=()=>(ox+cx(0)-32)*sc,hudSide=()=>{const s=scr=='bat'&&(oy+fy(0)-145)*sc<46,h=$('hud'),f=hudFree(),w=Math.max(28,Math.min(38,f-3));h.classList.toggle('side',s);if(s){h.style.setProperty('--sw',w+'px');h.style.setProperty('--s0',Math.max(2,Math.min(7,f-w))+'px');h.style.setProperty('--s1',Math.max(2,f-w)+'px')}return s};
 const SIREN='<svg viewBox="0 0 24 20" width="22" height="18"><path d="M5 16V11a7 7 0 0 1 14 0v5z" fill="#3a6fc4" stroke="#1d2750" stroke-width="2"/><path d="M2 17.5h20M12 1v1.5M3 4l1.5 1.5M21 4l-1.5 1.5" fill="none" stroke="#1d2750" stroke-width="2.4" stroke-linecap="round"/></svg>';
-function hudStrip(pn){const k=G.tk,dn=k&&taskDone(G)&&k.k!='fast',c=mates(G,2).length;return`<span><small>ход</small>${G.turn}</span><span class="en"><small>чужих</small>${mates(G,1).length}</span>${c?`<span class="mn_"><small>менты</small>${c}</span>`:pn>=0&&pn<4?`<span class="mn_ sr_">${SIREN}${pn}</span>`:''}${k?`<span class="${dn?'ok':''}"><small>цель</small>${dn?'✓':k.n>1&&k.k!='fast'?Math.min(k.c,k.n)+'/'+k.n:'?'}</span>`:''}<span class="ku"><small>кураж</small>${Array.from({length:COST},(_,i)=>`<i class="${COST-i<=G.kur?'on':''}"></i>`).join('')}</span>`}
-function hudPlace(){const p=$('tip'),st=p.style;st.cssText='';if(p.hidden||!$('hud').classList.contains('side'))return;
+function hudStrip(pn){const k=goalL(G),dn=k.filter(g=>g.k!='fast'&&gDone(G,g)).length,c=mates(G,2).length;return`<span><small>ход</small>${G.turn}</span><span class="en"><small>чужих</small>${mates(G,1).length}</span>${c?`<span class="mn_"><small>менты</small>${c}</span>`:pn>=0&&pn<4?`<span class="mn_ sr_">${SIREN}${pn}</span>`:''}${k.length?`<span class="${dn==k.length?'ok':''}"><small>цели</small>${dn}/${k.length}</span>`:''}<span class="ku"><small>кураж</small>${Array.from({length:COST},(_,i)=>`<i class="${COST-i<=G.kur?'on':''}"></i>`).join('')}</span>`}
+function hudPlace(){const p=$('tip'),st=p.style;st.cssText='';const sd=$('hud').classList.contains('side');if(p.hidden||!sd&&!p.classList.contains('ls'))return;
  const L0=hudFree()+4,R0=AW-L0,at_=G.u.filter(u=>u.hp>0).map(u=>[u.x,u.y,u.id==sel,mode||pv&&pv.loss[u.id]?150:118]);if(GO)at_.push([GO[0],GO[1],1,150]);
  const gap=f=>{let b=[L0,L0],a=L0;for(const x of [...at_.filter(f).map(q=>q[0]).sort((m,n)=>m-n),99]){const l=x>GW?R0:(ox+cx(x)-44)*sc;if(l-a>b[1]-b[0])b=[a,l];a=Math.max(a,(ox+cx(x)+44)*sc)}return b};
- const put=(g,low)=>{const w=g[1]-g[0];st.maxWidth=Math.min(560,w)+'px';const W=p.offsetWidth;st.left=Math.max(g[0],Math.min(g[1]-W,(AW-W)/2))+'px';st.top=low?'auto':'5px';st.bottom=low?Hb+3+'px':'auto';return p.offsetHeight+(W>w+1?99:0)};
+ const put=(g,low)=>{const w=g[1]-g[0];st.maxWidth=Math.min(560,w)+'px';const W=p.offsetWidth;st.left=Math.max(g[0],Math.min(g[1]-W,(AW-W)/2))+'px';st.top=low?'auto':sd?'5px':'40px';st.bottom=low?Hb+3+'px':'auto';return p.offsetHeight+(W>w+1?99:0)};
  const hit=()=>{const l=p.offsetLeft,r=l+p.offsetWidth,a=p.offsetTop,z=a+p.offsetHeight;return at_.filter(([x,y,me,hh])=>{const X=(ox+cx(x))*sc,F=(oy+fy(y))*sc;return X+30*sc>l&&X-30*sc<r&&F-hh*sc<z&&F+(me?32:14)*sc>a}).length};
  // из нескольких мест берём то, где никто не закрыт, и где текст ниже ростом
  const C=[[gap(q=>!q[1]),0],[gap(q=>q[1]==GH-1||q[1]==GH-2&&q[2]),1],[gap(q=>q[1]<2),0],[gap(q=>q[1]>GH-3),1],[[L0,R0],1]].map((c,i)=>{const h=put(...c);return[hit()*90+(h>46?h:0)+i,c]}).sort((a,b)=>a[0]-b[0]);put(...C[0][1])}
 /* новый бой: всё состояние создаётся заново */
-function start(){const r0=++run;scr='bat';SC=MCUR.bg;CAM.z=CAM.tz=1;SHK=FRZ=0;G=newBattle(MCUR,SQ);talkFx();VC={x:carX()};bgBattle();V=G.u.map(mkV);G.u.forEach((u,i)=>{if(u.hp<=0)V[i].al=0;else face(i)});sel=0;PR={};DZ=GO=BUS=later=null;FAST=0;mode=tg=info=vic=null;note='';decal=[];undo=[];fx=[];marks=[];warn=0;$('dlg').hidden=true;show();$('ban').className='';busy=true;ui();const B=G.u.find(u=>u.tr=='boss');music(B&&B.lv>1?'bugor':'strelka');const go_=()=>{if(r0!=run)return;$('panel').hidden=false;if(B){beep('boss');zoom(V[B.id].x,V[B.id].y-60,1.35)}banner(B?B.name:'Ваш ход',B?'p':'b').then(()=>{unzoom();if(B)return banner('Ваш ход','b')}).then(()=>G.tk&&r0==run?banner(G.tk.t,'t'):0).then(()=>{if(r0!=run)return;busy=false;tutStart();ui()})};talk(r0).then(go_)}
+function start(){const r0=++run;scr='bat';SC=MCUR.bg;CAM.z=CAM.tz=1;SHK=FRZ=0;G=newBattle(MCUR,SQ);talkFx();VC={x:carX()};bgBattle();V=G.u.map(mkV);G.u.forEach((u,i)=>{if(u.hp<=0)V[i].al=0;else face(i)});sel=0;PR={};DZ=GO=BUS=later=null;FAST=0;mode=tg=info=vic=null;note='';GN=[];decal=[];undo=[];fx=[];marks=[];warn=0;$('dlg').hidden=true;show();$('ban').className='';busy=true;ui();const B=G.u.find(u=>u.tr=='boss');music(B&&B.lv>1?'bugor':'strelka');const go_=()=>{if(r0!=run)return;$('panel').hidden=false;if(B){beep('boss');zoom(V[B.id].x,V[B.id].y-60,1.35)}banner(B?B.name:'Ваш ход',B?'p':'b').then(()=>{unzoom();if(B)return banner('Ваш ход','b')}).then(()=>{if(r0!=run)return;busy=false;if(goalL(G).length)note=goalTxt(1);tutStart();ui()})};talk(r0).then(go_)}
 const mkV=u=>({x:cx(u.x),y:fy(u.y),f:u.side?-1:1,p:idle(u).slice(),t:idle(u),al:1,s:1,hp:u.hp,eye:'',sh:0,wp:null,hold:0}),syncV=()=>{for(const u of G.u)if(!V[u.id])V[u.id]={...mkV(u),al:0}};
 const idle=u=>u.grd||u.dge||u.ovr?PZ[u.ovr?(lng(u)?'rif':'aim'):u.cat=='hev'?'guard':'duck']:u.stun?PZ.stun:u.k=='gun'&&u.aim?PZ[lng(u)?'rif':'aim']:PZ[stance(u)];
 async function banner(s,k=''){const r=run,b=$('ban');b.textContent=s;b.className='on '+k;await wait(850);if(r==run)b.className=k}
@@ -69,7 +69,10 @@ const kitN=(u,q)=>{const k=u.ws?u.ws[q.w]:u;return q.a=='rel'?'Зарядить'
 /* выкинуть подобранное под ноги: второе оружие сразу возвращается */
 function dropIt(){const u=U();if(busy||!u.it||!tutOk('act','drop'))return;undo.push([clone(G),sel]);clr();G.it.push({x:u.x,y:u.y,k:u.it.k,n:u.it.n});u.it=null;beep('equip');ui()}
 function pickAct(a,w=U().wi||0){if(!tutOk('act',a))return;if(busy){later=()=>pickAct(a,w);return}const q={a,w,s:(slots(U()).find(q=>q.a==a&&q.w==w)||{}).s};if(!usable(q)){beep('no');clr();note=ACT[a].ob?'':whyNot(q);return ui()}warn=0;note='';const same=mode==a&&(U().wi||0)==w;arm(U(),w);if(same){if(ACT[a].self||ACT[a].ob)return doAct(tg);clr();beep('back');return ui()}beep('tap');setMode(a);ui()}
-const free_=()=>{busy=false;PAN=0;FAST=0;ui();const f=later;later=null;if(f)f()};
+/* цель выполнена: коротко сказать один раз */
+let GN=[];const goalNews=()=>{if(!G||over(G))return;for(const g of goalL(G))if(g.k!='fast'&&gDone(G,g)&&!GN.includes(g.k)){GN.push(g.k);beep('level');banner('Цель выполнена!','t')}};
+const goalTxt=f=>(f?'Цели на бой, за них очки прокачки:\n':'')+goalL(G).map(g=>`${g.k!='fast'&&gDone(G,g)?'✓':g.k=='fast'&&!gDone(G,g)?'×':'•'} ${g.t}${g.n>1&&g.k!='fast'?` (${Math.min(g.c,g.n)} из ${g.n})`:''}`).join('\n');
+const free_=()=>{busy=false;goalNews();PAN=0;FAST=0;ui();const f=later;later=null;if(f)f()};
 const next_=()=>{if(fin(U())){const o=HS().find(u=>u.id!=sel&&!fin(u)&&!u.acted)||HS().find(u=>u.id!=sel&&!fin(u));if(o)sel=o.id}};
 async function walk(x,y,r){const u=U(),n=reach(G,u,mvOf(u))[x+','+y],p=track(n),got=G.it.find(t=>t.x==x&&t.y==y),was=step(G,u,x,y);if(was&&was!='full')got.hide=1,G.it.push(got);busy=true;ui();await play([{e:'move',id:u.id,p}],r);if(r!=run)return false;if(was&&was!='full'){G.it=G.it.filter(t=>t!=got);beep('rel');say(u.id,was=='ammo'?'+3 патрона':'+ '+IN[was],'#e08a00',26)}if(was=='full')note='Рука занята: используй то, что держишь, или выкинь крестиком.';return true}
 async function doMove(x,y){undo.push([clone(G),sel]);clr();if(!await walk(x,y,run))return;next_();free_()}
@@ -85,7 +88,7 @@ function tap1(px,py){const x=Math.floor((px-X0)/CW),y=Math.floor((py-Y0)/CH),h=U
   if(A.self){const u=body(px,py,[h],62,70);if(u)return doAct(tg);clr();return ui()}
   if(PR[[x,y]]&&(A.ob||!at(G,x,y)))return doAct([x,y]);
   const L_=G.u.filter(u=>u.hp>0&&PR[[u.x,u.y]]),u=body(px,py,L_);
-  if(mode=='thr'){const g=body(px,py,foes(G,0).filter(f=>near(h,f)==1));if(g&&(!u||g!=u)){vic=g.id;for(const k in PR)foretell(mode,PR[k]);beep('tap');return ui()}}
+  if(mode=='thr'){const g=body(px,py,foes(G,0).filter(f=>near(h,f)==1));if(g&&(!u||g!=u)){vic=g.id;PR=plans(mode);for(const k in PR)if(near(g,{x:PR[k].t[0],y:PR[k].t[1]})>FAR)delete PR[k];else foretell(mode,PR[k]);if(tg&&!PR[tg])tg=null;beep('tap');return ui()}}
   if(u)return doAct([u.x,u.y]);
   const w=body(px,py,G.u.filter(u=>u.hp>0),44);if(w&&!w.side)return pickHero(w.id);if(w){beep('no');note=`${w.name}: сейчас этим не достать.`;return ui()}clr();beep('back');return ui()}
  if(GO&&(GO[0]==x&&GO[1]==y||Math.abs(px-cx(GO[0]))<30&&GO[1]-y==1&&!reachHas(x,y)&&!at(G,x,y)))return goOn();
@@ -190,8 +193,8 @@ function ui(){calc();const my=!busy&&!over(G),u=U(),hs=$('hs'),as=$('as'),ids=HS
  else if(G.turn==1&&!undo.length&&HS().every(q=>!q.acted))t='Тапни клетку, потом ещё раз: боец пойдёт.';
  else if(far)t='Отсюда никого не достать, смени клетку.';
  const HS_=hudSide();$('inf').hidden=!HS_&&!!e&&t.length>60;const hz=hazIn(G),hn=G.hz&&(G.hz.n?G.hz.n.toLowerCase():G.hz.k=='bus'?'маршрутка':'шланг');
- const pn=Math.max(polIn(G),G.pol&&!G.pol.in&&polIn(G)<1?1:-1);const wr=pn>=0&&pn<2?`Милиция ${pn>0?'через ход':'уже тут'}!`:G.hz&&hz<2?`${hz?'Через ход':'Сейчас'} ${hn}!`:'';if(HS_)$('inf').innerHTML=hudStrip(pn);else $('inf').innerHTML=`<span>Ход ${G.turn}, чужих ${mates(G,1).length}${mates(G,2).length?`, <b class="mn_">ментов ${mates(G,2).length}</b>`:''}</span><span class="ku" title="Кураж">кураж ${Array.from({length:COST},(_,i)=>`<i class="${i<G.kur?'on':''}"></i>`).join('')}</span>${G.tk&&!t&&!(pn>=0&&pn<4)?`<span class="tk${taskDone(G)&&G.tk.k!='fast'?' ok':''}">${G.tk.t}${G.tk.n>1&&G.tk.k!='fast'?` ${Math.min(G.tk.c,G.tk.n)}/${G.tk.n}`:''}</span>`:''}${pn>=0&&pn<4?`<span class="hz po">Милиция ${pn>1?`через ${pn} хода`:'через ход'}</span>`:''}${G.hz&&hz<2?`<span class="hz">${hz?'Через ход':'Сейчас'} ${hn}!</span>`:''}`;
- {const m=t||(HS_?wr:''),p=$('tip');p.textContent=m;p.hidden=!m;p.classList.toggle('hz',!t&&!!m);hudPlace()}
+ const pn=Math.max(polIn(G),G.pol&&!G.pol.in&&polIn(G)<1?1:-1);const wr=pn>=0&&pn<2?`Милиция ${pn>0?'через ход':'уже тут'}!`:G.hz&&hz<2?`${hz?'Через ход':'Сейчас'} ${hn}!`:'';if(HS_)$('inf').innerHTML=hudStrip(pn);else $('inf').innerHTML=`<span>Ход ${G.turn}, чужих ${mates(G,1).length}${mates(G,2).length?`, <b class="mn_">ментов ${mates(G,2).length}</b>`:''}</span><span class="ku" title="Кураж">кураж ${Array.from({length:COST},(_,i)=>`<i class="${i<G.kur?'on':''}"></i>`).join('')}</span>${goalL(G).length?`<span class="tk">цели ${goalL(G).filter(g=>g.k!='fast'&&gDone(G,g)).length} из ${goalL(G).length}</span>`:''}${pn>=0&&pn<4?`<span class="hz po">Милиция ${pn>1?`через ${pn} хода`:'через ход'}</span>`:''}${G.hz&&hz<2?`<span class="hz">${hz?'Через ход':'Сейчас'} ${hn}!</span>`:''}`;
+ {const m=t||(HS_?wr:''),p=$('tip');p.textContent=m;p.classList.toggle('ls',m.includes('\n'));p.hidden=!m;p.classList.toggle('hz',!t&&!!m);hudPlace()}
  $('und').disabled=!my||!(undo.length||mode||GO||info!=null);$('end').disabled=!my;$('end').textContent=warn?'Точно?':'Конец хода';$('end').classList.toggle('pulse',my&&HS().every(q=>q.hp<=0||q.acted))}
 
 /* ===== КАДР ===== */
@@ -219,7 +222,7 @@ function draw(dt,rd=dt){CAM.z+=(CAM.tz-CAM.z)*(1-Math.exp(-rd/.13));CAM.x+=(CAM.
   if(mode=='car'&&pv){const e=pv.my.filter(e=>e.e=='car').pop();if(e)for(let x=Math.min(carX(),e.x);x<=Math.max(carX(),e.x)+1;x++)cellFill(x,e.y,'#e8913a',.3,2)}
   if(mode=='tip'&&pv)for(const k in pv.mid.ob)if(pv.mid.ob[k]=='r'&&G.ob[k]!='r'){const [x,y]=k.split(',').map(Number);cellFill(x,y,'#e8913a',.35,3)}
   if(mode=='lit'&&pv)for(const k in pv.mid.fire){const [x,y]=k.split(',').map(Number);cellFill(x,y,'#f0702e',.45,3)}
-  if(mode=='thr'){const L_=foes(G,0).filter(f=>near(u,f)==1),w=L_.find(f=>f.id==vic)||L_[0];if(w)cellFill(w.x,w.y,'#e8913a',.5,4)}
+  if(mode=='thr'){const w=tg?thrV(G,u,...tg,vic):vic!=null?G.u[vic]:null;if(w)cellFill(w.x,w.y,'#e8913a',.5,4)}
   // куда ляжет огонь, видно всегда: из-под него надо уйти
   for(const w of G.u)if(w.hp>0&&w.k=='mol'&&w.aim&&w.side)for(const c of blaze(G,w))cellFill(c[0],c[1],'#ff7a1c',.28+.1*Math.sin(T*6),2.5);
   // замысел одного чужого, только если его тапнули
@@ -251,5 +254,5 @@ let lt=0;function loop(t){requestAnimationFrame(loop);if(document.hidden||t-lt<3
 
 cv.addEventListener('pointerup',e=>{audio();let x=e.clientX,y=e.clientY;if(rot){const q=x;x=y;y=innerWidth-q}x*=UZ;y*=UZ;if(scr!='map')tap(x/sc-ox,y/sc-oy)});
 $('end').onclick=()=>{audio();beep('tap');endTurn()};$('und').onclick=()=>{audio();beep('back');undoIt()};$('bp').onclick=()=>{audio();pause()};
-$('inf').onclick=()=>{if(scr!='bat'||busy||TUT||!G||over(G)||!$('hud').classList.contains('side'))return;audio();beep('tap');const k=G.tk;clr();warn=0;note=`Ход ${G.turn}, чужих ${mates(G,1).length}. ${k?`Задание: ${k.t}${k.n>1&&k.k!='fast'?` (${Math.min(k.c,k.n)} из ${k.n})`:''}. `:''}Кураж ${G.kur} из ${COST}.`;ui()};
+$('inf').onclick=()=>{if(scr!='bat'||busy||TUT||!G||over(G)||!goalL(G).length)return;audio();beep('tap');const o=note==goalTxt();clr();warn=0;note=o?'':goalTxt();ui()};
 addEventListener('keydown',e=>{if(scr!='bat'||!G||!$('dlg').hidden||!$('title').hidden)return;const k=e.key;if(k>='1'&&k<='6'){const b=$('as').children[k-1];if(b&&b.dataset.a)pickAct(b.dataset.a)};if(k=='Enter'&&GO)goOn();if(k=='Tab'){e.preventDefault();const o=other();if(o)pickHero(o.id)}if(k=='Escape')undoIt();if(k=='e'||k=='у')endTurn()});

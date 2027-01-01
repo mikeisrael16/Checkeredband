@@ -10,7 +10,7 @@ const PATROL={1:[['ppsh','bat','Сержант',5,5,1,''],['ppsh','bat','Ряд�
 const squadPol=()=>PATROL[Math.max(1,Math.min(4,P.ch||1))].map(q=>[...q]);
 const easy=()=>P&&P.dif=='pac',polT=id=>POLT[id]?POLT[id]+(easy()?2:0):0;
 /* добавить к бою сложность и милицию */
-function rig(M){if(easy())M.ez=1;const t=polT(M.id);if(t&&P.ch<5)M.pol={t,c:0,in:0,u:squadPol()};return M}
+function rig(M){if(typeof loveRig=='function')loveRig(M);if(P.help)M.gl=pickGoals(M,SQ0(),P.day+M.id.charCodeAt(0)*3+M.id.charCodeAt(1));if(easy())M.ez=1;const t=polT(M.id);if(t&&P.ch<5)M.pol={t,c:0,in:0,u:squadPol()};return M}
 const polSay=id=>polT(id)&&P.ch<5?` <u class="pl">Милиция: ход ${polT(id)}</u>`:'';
 /* мигалки по верхнему краю, пока едут и когда уже здесь */
 function polLights(){const n=polIn(G),on=G.pol&&G.pol.in&&G.u.some(u=>u.side==2&&u.hp>0);if(!on&&!(n>=0&&n<2))return;const k=on?1:.5,a=Math.sin(T*9)>0,w=AW/sc;for(const [q,x] of [['255,60,50',-ox+w*(a?.2:.34)],['70,120,255',-ox+w*(a?.66:.8)]]){const g=X.createRadialGradient(x,-oy,10,x,-oy,w*.34);g.addColorStop(0,`rgba(${q},${(a?.3:.16)*k})`);g.addColorStop(1,`rgba(${q},0)`);X.fillStyle=g;X.fillRect(-ox,-oy,w,AH/sc)}
