@@ -159,3 +159,5 @@ button.go{background:var(--red);color:#fff;font-size:1.15em}button.y{background:
 .slots{grid-template-columns:repeat(7,1fr)!important}.slot canvas{width:56px!important;height:32px!important}#app.low .slot canvas{width:42px!important;height:24px!important}.tec.in_{background:#dcd3ff;box-shadow:0 0 0 2px #7a5fd0}.tec.df_{background:#d3e6ff}
 #as .am{position:absolute;right:4px;top:1px;font:400 14px/16px Neucha,cursive;color:#b0661a}#app.low #as .am{font-size:12px;right:3px}
 #as .a.s_it.no{opacity:.72}#as.n6 .s_bd small,#as.n7 .s_bd small{font-size:10.5px;letter-spacing:-.3px}#app.low #as .s_bd small{font-size:9.5px}
+/* название: «Нас было» строкой поменьше, «трое» крупно */
+#title h1 span{white-space:nowrap;font-size:.62em;color:#f4f7ff;filter:none;margin-left:.1em}#title h1 span+span{font-size:1.12em;margin:.02em 0 0 .3em;color:#e8352b;filter:drop-shadow(0 0 16px #ff3b2a77)}
