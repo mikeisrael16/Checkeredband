@@ -6,7 +6,7 @@ const UPG={b:{n:'Дело',max:3,t:l=>`доход +${l*50}%`},g:{n:'Охрана
 const BIZ={dvor:['Гаражи','Стоянка','Видеосалон'],stop:['Второе окно','Ночная торговля','Обменник'],wash:['Шиномонтаж','Запчасти','Автосервис'],mark:['Новые ряды','Склад','Свой павильон'],pust:['Приём металла','Гаражи','Автокооператив']};
 const pt=id=>(P.pt=P.pt||{})[id]=P.pt[id]||{b:0,g:0,f:0},gross=id=>Math.round(MIS[id].inc*(1+pt(id).b*.5)/10)*10,keep=id=>pt(id).g*20,pinc=id=>gross(id)-keep(id);
 /* в первой главе половину забирает Седой, машина и связи добавляют */
-const incK=()=>(P.ch==1?.5:1)*(1+(CARS[P.car]?.inc||0)),income=()=>Math.round(CAP.filter(i=>P.own[i]).reduce((s,i)=>s+pinc(i),0)*incK()/10)*10,ownN=()=>CAP.filter(i=>P.own[i]).length;
+const incK=()=>(P.ch==1?.5:1)*(1+(CARS[P.car]?.inc||0)),income=()=>Math.round(CAP.filter(i=>P.own[i]).reduce((s,i)=>s+pinc(i),0)*incK()/10)*10+famInc(),ownN=()=>CAP.filter(i=>P.own[i]).length;
 const upCost=(id,k)=>{const l=pt(id)[k];return k=='b'?Math.max(60,MIS[id].inc)*[3,6,10][l]:k=='g'?[250,500,900][l]:[200,400,700][l]};
 const thrOf=id=>(P.thr||[]).find(t=>t.id==id),days=n=>n+' '+(n%10==1&&n%100!=11?'день':n%10>1&&n%10<5&&(n%100<10||n%100>20)?'дня':'дней'),men=n=>n+' '+(n>1&&n<5?'человека':'человек'),soon=()=>[...(P.thr||[])].sort((a,b)=>a.d-b.d)[0],shortN=id=>MIS[id].n.replace(' на Мира','').replace(' на остановке','').replace('Вещевой р','Р').replace('Портовые склады','Склады').replace('Грузовой терминал','Терминал').replace('Подземный гараж','Гараж').replace(/^(Казино|Клуб|Ресторан|Теплоход|Мотель) /,''),when=t=>t.d<=0?'уже здесь':t.d==1?'будут завтра':'будут через '+days(t.d);
 /* кто держит точку сейчас */
@@ -24,7 +24,7 @@ function gangMis(id,t,def){const B=id=='pust'?pustMis(1,t.al):MIS[id],p=pt(id),m
 /* свой охранник выходит в бой четвёртым */
 function guardMan(id){const g=pt(id).g;return g?{cid:null,tec:['ram','grd'],lk:'ohr',k:'kuv',cat:'hev',name:'Охранник',lv:[1,2,4][g-1],hp:[10,13,17][g-1],mv:3,rb:0,mm:0,pu:0,kk:0,wv:[['bat',0],['crow',0],['sledge',0]][g-1],it:null,p:g-1,r:0}:null}
 /* новый день: деньги, чужие ближе, иногда новая угроза */
-function newDay(){P.day++;for(const i in P.crew){const m=P.crew[i];if(m.lrn&&--m.lrn.d<1){m.tec.push(m.lrn.a);(P.nw=P.nw||[]).push(`${CREW[i].n} выучил «${tecN(m.lrn.a)}»`);m.lrn=null}}const inc=income();P.money=Math.max(0,P.money+inc);P.rep=(P.rep||0)+CAP.filter(i=>P.own[i]).reduce((s,i)=>s+DOF[i],0);P.thr=(P.thr||[]).filter(t=>P.own[t.id]);for(const t of P.thr)t.d--;P.lt=P.lt||0;const l=CAP.filter(i=>P.own[i]&&!thrOf(i)&&i!='dom'),n=ownN();
+function newDay(){P.day++;famDay();for(const i in P.crew){const m=P.crew[i];if(m.lrn&&--m.lrn.d<1){m.tec.push(m.lrn.a);(P.nw=P.nw||[]).push(`${CREW[i].n} выучил «${tecN(m.lrn.a)}»`);m.lrn=null}}const inc=income();P.money=Math.max(0,P.money+inc);P.rep=(P.rep||0)+CAP.filter(i=>P.own[i]).reduce((s,i)=>s+DOF[i],0);P.thr=(P.thr||[]).filter(t=>P.own[t.id]);for(const t of P.thr)t.d--;P.lt=P.lt||0;const l=CAP.filter(i=>P.own[i]&&!thrOf(i)&&i!='dom'),n=ownN();
  if(l.length&&!NOTHR&&P.ch<5&&!P.story&&P.thr.length<(n>9?3:n>3?2:1)&&P.day-P.lt>=(n>3?2:3)){const w=l.map(i=>[i,MIS[i].inc/100/DOF[i]+3-pt(i).g*.7+Math.random()*3]).sort((a,b)=>b[1]-a[1])[0][0],al=P.lt?Math.min(14,avgL()+1+(P.day>9?1:0)+(P.day>22?1:0)):1,d=P.lt?2+(Math.random()*2|0):3;P.lt=P.day;P.thr.push({id:w,d,d0:d+1,al,s:P.day+(Math.random()*5|0),g:Math.random()*4|0,nw:1})}return inc}
 let NOTHR=0;
 /* точка потеряна: развитие откатывается на шаг, охраны больше нет, внутри сидят чужие */

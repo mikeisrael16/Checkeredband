@@ -14,6 +14,15 @@ const HS2={
  hel(c,l,W){c.fillStyle=l.hat;sm(c,[[-21,-10],[-22,-26],[-9,-39],[10,-38],[21,-25],[21,-13]]);c.fill();c.stroke();sm(c,[[12,-15],[31,-13],[33,-9],[14,-9]]);c.fill();c.stroke();W(1.2);c.beginPath();c.moveTo(-3,-39);c.quadraticCurveTo(-9,-25,-6,-11);c.moveTo(6,-39);c.quadraticCurveTo(7,-26,6,-12);c.stroke()},
  /* берет */
  ber(c,l,W){c.fillStyle=l.hat;sm(c,[[-21,-13],[-29,-23],[-15,-36],[8,-35],[20,-25],[19,-16],[0,-15]]);c.fill();c.stroke();c.fillStyle='#ffc21f';c.beginPath();c.arc(11,-23,3.6,0,7);c.fill();W(1.1);c.stroke()}};
+/* ушанка из «Выжить в Нижневартовске 2030»: стёганый верх, мех, уши с завязками */
+HS2.usv=(c,l,W)=>{const F=(p,f,w=1.8)=>{c.fillStyle=f;sm(c,p);c.fill();c.strokeStyle=INK;W(w);c.stroke()};F([[-20,-12],[-20,-27],[-10,-39],[6,-40],[18,-32],[21,-15],[0,-14]],'#55564f');c.strokeStyle='#8a8b80';W(1.5);c.beginPath();for(const x of [-13,-6,1,8,15]){c.moveTo(x,-19);c.quadraticCurveTo(x-1,-29,x*.8,-36)}c.stroke();F([[-18,-10],[-5,-12],[-3,6],[-6,18],[-13,20],[-19,9]],'#8d7763');F([[-23,-7],[-23,-19],[-4,-22],[18,-22],[25,-16],[24,-8],[4,-10]],'#a8927a',2);c.fillStyle='#c9b69e';for(const [x,y] of [[-17,-13],[-9,-16],[-1,-15],[7,-17],[15,-15],[20,-12],[-12,0],[-9,10]]){c.beginPath();c.arc(x,y,2.5,0,7);c.fill()}c.strokeStyle=INK;W(1.5);c.beginPath();c.moveTo(-11,19);c.quadraticCurveTo(-14,26,-10,31);c.stroke()};
+/* волосы собраны в пучок */
+HS2.bun=(c,l,W)=>{const s=oh(l.hair,.72);el(c,-25,-16,9.5,9,l.hair,{a:1,w:2.2});c.strokeStyle=s;W(1.2);c.beginPath();c.arc(-25,-16,5,.4,4.6);c.stroke();c.fillStyle=l.hair;c.strokeStyle=INK;W(1.9);sm(c,[[-17,2],[-21,-10],[-17,-25],[-3,-33],[12,-31],[20,-21],[18,-14],[11,-20],[2,-19],[-6,-13],[-9,-5],[-11,3]]);c.fill();c.stroke();c.strokeStyle=s;W(1.1);c.beginPath();for(const [a,b] of [[14,-27],[11,-23],[6,-20]]){c.moveTo(a,b);c.quadraticCurveTo(-6,b-4,-18,-15+(b+27)*.6)}c.stroke();c.strokeStyle='#ffffff66';W(2.2);sm(c,[[-9,-25],[-1,-29],[8,-29]],false);c.stroke();c.strokeStyle='#c2453a';W(2.4);sm(c,[[9,14.6],[13,13.8],[16.8,14.6]],false);c.stroke()};
+/* милицейская фуражка и маска ОМОНа */
+HS2.mil=(c,l,W)=>{c.fillStyle='#6d7a96';sm(c,[[-21,-15],[-29,-30],[-9,-40],[15,-38],[29,-28],[21,-17]]);c.fill();c.stroke();c.fillStyle='#c8323a';sm(c,[[-20,-9],[-21,-18],[0,-21],[20,-20],[20,-12],[0,-12]]);c.fill();c.stroke();c.fillStyle='#141a38';sm(c,[[10,-14],[25,-14],[31,-7],[18,-8],[8,-10]]);c.fill();c.stroke();c.fillStyle='#ffc21f';c.beginPath();c.arc(12,-25,4.4,0,7);c.fill();W(1.2);c.stroke()};
+HS2.omo=(c,l,W)=>{c.fillStyle='#1b2140';c.beginPath();for(const p of [[[-18,-8],[-3,-10],[0,-4],[0,5],[8,8],[20,8],[19,15],[14,22],[6,26],[-4,23],[-14,14],[-19,4]]]){c.save();sm(c,p);c.fill();W(1.8);c.stroke();c.restore()}c.fillStyle='#46527a';sm(c,[[-22,-6],[-23,-24],[-10,-39],[9,-39],[22,-26],[22,-12],[0,-10]]);c.fill();W(2);c.stroke();c.strokeStyle='#ffffff66';W(2.2);sm(c,[[-14,-24],[-6,-33],[5,-35]],false);c.stroke();c.strokeStyle=INK;W(2.4);c.beginPath();c.moveTo(-9,-8);c.lineTo(-6,16);c.stroke()};
+/* как боец выглядит с учётом надетого: шапка видна везде */
+const lkOf=(id,m)=>{if(!m||!m.eq||!m.eq.h||!L[id])return id;const k=id+'_u';if(!L[k]||L[k].of!=L[id])L[k]={...L[id],hs:'usv',sh:null,of:L[id]};return k},lkP=id=>typeof P=='object'&&P&&P.crew&&P.crew[id]?lkOf(id,P.crew[id]):id;
 const mut=(k,o)=>({...L[k],sh:null,...o});
 Object.assign(L,{
  /* центр */
@@ -51,8 +60,14 @@ Object.assign(L,{
  /* новые свои и мать */
  lis:{skin:'#f6d6bd',hair:'#d8622a',hs:'tail',lip:1,g:'koz',top:'#7a2140',top2:'#f4f7fb',legs:'#26283a',boot:'#26262c',bt:'ber',big:.88,S:.94,W:.86,L:1.06,lw:.9},
  bot:{skin:'#dca07c',hair:'#c9cfdb',hs:'cap',hat:'#1d2750',beard:2,mus:1,g:'bus',top:'#1d2750',legs:'#3d4256',boot:'#30303a',bt:'ber',big:1.46,S:1.18,W:1.1,B:14,L:.94},
- mam:{skin:'#f3d0b3',hair:'#8d7a63',hs:'bob',g:'pla',top:'#7d6a8c',top2:'#e9dcc0',scf:'#c9a06a',legs:'#4a4658',boot:'#4a4038',W:1.04,L:.92},
+ mam:{skin:'#f3d0b3',hair:'#8a6a4c',hs:'bun',g:'pla',top:'#7d6a8c',top2:'#e9dcc0',scf:'#c9a06a',legs:'#4a4658',boot:'#4a4038',W:1.04,L:.92},
  kas_:{skin:'#f6cdb0',hair:'#d8c48a',hs:'puf',g:'pid',top:'#3a6fc4',top2:'#f4f7fb',legs:'#3a6fc4',boot:'#26262c',bt:'tuf',W:.96},
+ ppsh:{skin:'#eec3a0',hair:'#4c3a2c',hs:'mil',mus:1,g:'oli',top:'#5d6b8c',top2:'#c9cfdb',legs:'#3d4866',boot:'#20222e',bt:'ber',big:1.1,S:1.05,W:1},
+ ltn:{skin:'#f1ccb0',hair:'#6d4a2e',hs:'mil',g:'pla',top:'#5d6b8c',top2:'#f4f7fb',legs:'#3d4866',boot:'#20222e',bt:'tuf',big:1.05,L:1.04,W:.94},
+ omn:{skin:'#e8b891',hair:'#26262c',hs:'omo',g:'oli',top:'#34426e',top2:'#20263f',legs:'#34426e',boot:'#20222e',bt:'ber',big:1.34,S:1.18,W:1.04},
+ mamd:{skin:'#f3d0b3',hair:'#8a6a4c',hs:'bun',g:'hal',top:'#b0708f',top2:'#f6ecd8',legs:'#c9a58a',boot:'#7a4a5a',sole:'#4a3040',W:1.02,L:.92},
+ kuvm:{skin:'#f0c39f',hair:'#9aa0ab',hs:'bun',g:'svi',top:'#3f8a5a',top2:'#ffd34d',scf:'#d8342b',legs:'#46507a',boot:'#4a4038',W:1.1,B:8},
+ otc:{skin:'#eec3a0',hair:'#8a8f9c',hs:'short',beard:1,mus:1,g:'svi',top:'#5a6a8a',top2:'#e9dcc0',legs:'#3d4256',boot:'#4a4038',W:.94,S:1.02,L:1.02},
  pes:{skin:'#8a6a4a',L:.6,H:.5}});
 /* пёс: бежит, когда его фигуре дали позу бега, в покое стоит и скалится */
 function dogA(c,x,y,s,f,p,l,o={}){LK=2.1;const run=o.mv||p[10]>2,t=(typeof T=='number'?T:0)*(run?16:3),a=q=>run?Math.sin(t+q)*20:Math.sin(q)*1.5,col='#6b4a34',dk='#3f2a20',ko=p[0]<-60;c.save();c.translate(x,y-(ko?0:run?Math.abs(Math.sin(t))*8*s:0));c.scale(s*f*1.05,s*1.05);if(ko){c.globalAlpha*=.8}c.lineJoin=c.lineCap='round';c.strokeStyle=INK;
@@ -66,6 +81,7 @@ function dogA(c,x,y,s,f,p,l,o={}){LK=2.1;const run=o.mv||p[10]>2,t=(typeof T=='n
 function dogHead(c,x,y,k){c.save();c.translate(x,y);c.scale(k,k);c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=2.4;const F=(p,f)=>{c.fillStyle=f;sm(c,p);c.fill();c.stroke()};F([[-14,-14],[-20,-38],[-2,-24]],'#3f2a20');F([[-22,24],[-20,-8],[-6,-22],[10,-18],[32,-6],[34,6],[24,14],[4,16],[-6,28]],'#6b4a34');F([[4,-18],[4,-38],[16,-20]],'#3f2a20');F([[20,-8],[34,-4],[35,5],[20,5]],'#3f2a20');c.fillStyle='#fff';c.lineWidth=1.2;for(const X_ of [12,20,28]){path(c,[[X_-3,8],[X_+3,8],[X_,15]]);c.fill();c.stroke()}c.fillStyle='#ffd34d';c.beginPath();c.arc(8,-7,4.4,0,7);c.fill();c.stroke();c.fillStyle=INK;c.beginPath();c.arc(9,-7,2,0,7);c.fill();c.restore()}
 /* --- оружие новых районов в руках --- */
 const W2={
+ dub(c,P_,F_){F_([[-16,-4.4],[66,-4.4],[70,0],[66,4.4],[-16,4.4]],'#23283f',2);P_([[8,-4],[15,-4],[15,-19],[8,-19]],'#23283f',1.7);c.strokeStyle='#ffffff55';lw(c,1.6);c.beginPath();c.moveTo(22,-1.6);c.lineTo(62,-1.6);c.stroke()},
  axe(c,P_,F_,t){F_([[-16,-4],[62,-4],[62,4],[-16,4]],t?'#5d3a2a':'#b98247');t?P_([[56,-16],[92,-13],[99,0],[92,13],[56,16]],'#5f6985',2):(P_([[54,-6],[76,-6],[82,-28],[54,-22]],'#aeb7cf',2),P_([[54,-6],[76,-6],[76,7],[54,7]],'#d8342b',1.6))},
  revo(c,P_,F_,t){const m=t?'#e0a53a':'#6b7590';F_([[-6,-6],[6,-6],[2,16],[-9,14]],t?'#f4f7fb':'#7a4a30');P_([[-4,-15],[14,-15],[14,-3],[-4,-3]],m,1.7);P_([[14,-13],[46,-13],[46,-7],[14,-7]],m,1.7);P_([[1,-17],[13,-17],[13,-2],[1,-2]],t?'#ffd34d':'#8f9ab6',1.4)},
  uzi(c,P_){P_([[-14,-15],[34,-15],[34,-3],[-14,-3]],'#33384f',1.8);P_([[4,-3],[14,-3],[14,24],[4,24]],'#454d66',1.6);P_([[34,-12],[46,-12],[46,-7],[34,-7]],'#5f6985',1.4);P_([[-30,-13],[-14,-13],[-14,-9],[-30,-9]],'#454d66',1.3)},

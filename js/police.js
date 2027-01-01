@@ -1,0 +1,25 @@
+/* ===== МИЛИЦИЯ И СЛОЖНОСТЬ =====
+ Милиция приезжает на людные места на известный ход. Она против всех: и наших, и чужих.
+ Каждые три наших выстрела торопят её на ход. Уложат наших при ней: сутки в отделении и без оружия */
+const POLT={stop:10,mark:13,kaz:10,azs:11,klub:9,rest:12,vok:9,mot:10,tam:12};
+/* кто приедет: чем опаснее место, тем серьёзнее наряд */
+function squadPol(M){const l=Math.max(1,Math.min(5,Math.round(M.en.reduce((s,e)=>s+e[5],0)/M.en.length))),r=[['ppsh','bat','Сержант',5,5,l,''],['ltn','gun','Лейтенант',6,0,l,'',1],['ppsh','bat','Рядовой',4,0,Math.max(1,l-1),'']];if(l>1)r.push(['omn','bat','ОМОН',7,5,l,'shd']);if(l>3)r.push(['omn','gun','Автоматчик',8,0,l,'arm',3]);return r}
+const easy=()=>P&&P.dif=='pac',polT=id=>POLT[id]?POLT[id]+(easy()?2:0):0;
+/* добавить к бою сложность и милицию */
+function rig(M){if(easy())M.ez=1;const t=polT(M.id);if(t&&P.ch<5)M.pol={t,c:0,in:0,u:squadPol(M)};return M}
+const polSay=id=>polT(id)&&P.ch<5?` <u class="pl">Милиция: ход ${polT(id)}</u>`:'';
+/* мигалки по верхнему краю, пока едут и когда уже здесь */
+function polLights(){const n=polIn(G),on=G.pol&&G.pol.in&&G.u.some(u=>u.side==2&&u.hp>0);if(!on&&!(n>=0&&n<2))return;const k=on?1:.5,a=Math.sin(T*9)>0,w=AW/sc;for(const [q,x] of [['255,60,50',-ox+w*(a?.2:.34)],['70,120,255',-ox+w*(a?.66:.8)]]){const g=X.createRadialGradient(x,-oy,10,x,-oy,w*.34);g.addColorStop(0,`rgba(${q},${(a?.3:.16)*k})`);g.addColorStop(1,`rgba(${q},0)`);X.fillStyle=g;X.fillRect(-ox,-oy,w,AH/sc)}
+ if(n==1||n==0)for(const q of G.pol.u){const x=q[3],y=q[4];if(!inF(x,y))continue;cellFill(x,y,a?'#3a6fc4':'#d8342b',.14,2.5)}}
+/* --- всех повязали --- */
+const loot3=()=>HS().filter(u=>u.cid&&P.crew[u.cid]&&P.crew[u.cid].eq.w).map(u=>u.cid),bribe=()=>Math.max(500,Math.round(loot3().reduce((s,i)=>s+(GI(P.crew[i].eq.w).pr||2500)+gmods(P.crew[i].eq.w).reduce((q,m)=>q+m.pr,0),0)*.06)*10);
+const nicked=()=>over(G)=='lose'&&G.u.some(u=>u.side==2&&u.hp>0);
+function arrest(){const d=$('dlg'),l=loot3(),b=bribe(),can_=P.money>=b;beep('lose');
+ d.innerHTML=`<div class="box atk cop"><h2>Вас повязали</h2><div class="dfr"><canvas class="hd" data-h="ltn" width="92" height="84"></canvas><p>«Ну что, бойцы. Стволы и железо на стол. Посидите сутки, подумаете. Или решим по-человечески.»</p></div>${l.length?`<div class="wl"><small>Заберут:</small>${l.map(i=>{const q=P.crew[i].eq.w;return`<span class="wq_"><canvas class="wp" data-w="${wk(q)}" width="104" height="64"></canvas><small>${GI(q).n}</small></span>`}).join('')}</div>`:'<p>Забирать у вас нечего, но сутки всё равно ваши.</p>'}<div class="row"><button id="t0">Отсидеть сутки</button><button class="go" id="t1" ${can_&&l.length?'':'disabled'}>${can_?`Откупиться: ${b}`:`Взятка ${b}, денег нет`}</button></div></div>`;d.hidden=false;paint(d);
+ $('t1').onclick=()=>{if(P.money<b)return;P.money-=b;beep('cash');d.hidden=true;(P.nw=P.nw||[]);battleEnd(false,0,'Лейтенант пересчитал деньги и забыл ваши лица. Оружие при вас.')};
+ $('t0').onclick=()=>{beep('jail');d.hidden=true;for(const i of l)P.crew[i].eq.w=null;P.jail=(P.jail||0)+1;newDay();if(!P.story)P.story='mil';battleEnd(false,0,'Сутки в отделении. Оружие, которое брали на дело, осталось там.')}}
+/* действия кнопок, сюда же дописывает home.js */
+const DO_={};
+/* --- выбор сложности --- */
+const DIFS={pac:['Пацан','Чужие слабее, милиция едет дольше. Чтобы посмотреть историю.'],brig:['Бригадир','Чужие бьют в полную силу. Ошибки стоят дорого.']};
+function difUI(f){const d=$('dlg');d.innerHTML=`<div class="box atk"><h2>Как играем?</h2><div class="dfs">${Object.entries(DIFS).map(([k,[n,t]])=>`<button data-k="${k}"><canvas class="hd" data-h="${k=='pac'?'shn':'kuv'}" width="92" height="84"></canvas><b>${n}</b><small>${t}</small></button>`).join('')}</div><p>Поменять можно в любой момент: «Меню» на карте.</p></div>`;d.hidden=false;paint(d);d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{audio();beep('tap');d.hidden=true;f(b.dataset.k)})}

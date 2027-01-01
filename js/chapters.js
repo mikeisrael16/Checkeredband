@@ -1,7 +1,7 @@
 /* ===== ГЛАВЫ: переходы, награды, перебежчики, районы, машины, сохранения для проверки ===== */
 const CREWMAX=9,price=n=>Math.round(n*(1-repL()*.05-(P.got&&P.got.rest?.05:0))/10)*10,repL=()=>{let l=0;while(l<REP.length-1&&(P.rep||0)>=REP[l+1][0])l++;return l},medD=()=>DD==1?'med':'med'+DD;
 /* общая польза от машины и побеждённых боссов */
-function buff(S){const c=CARS[P.car]||{},g=P.got||{};for(const h of S)h.hp+=(c.hp||0)+(g.kor?BONUS.kor.hp:0);S[0].kk+=(c.kk||0)+(g.mark?1:0);if(c.med&&!S[0].it)S[0].it={k:'med',n:2};if(P.ch==5){S.length=1;S[0].solo=1;S[0].hp+=8}let z=0;for(const h of S)if(h.tec&&h.tec.includes('zav')&&z++)h.kk--}
+function buff(S){const c=CARS[P.car]||{},g=P.got||{};for(const h of S)h.hp+=(c.hp||0)+(g.kor?BONUS.kor.hp:0);S[0].kk+=(c.kk||0)+(g.mark?1:0);if(c.med&&!S[0].it)S[0].it={k:'med',n:2};homeBuff(S);if(P.ch==5){S.length=1;S[0].solo=1;S[0].hp+=8}let z=0;for(const h of S)if(h.tec&&h.tec.includes('zav')&&z++)h.kk--}
 /* вещь за точку и вещь за босса дают один раз */
 function grant(id){P.got=P.got||{};if(P.got[id])return'';P.got[id]=1;const l=[],M=MIS[id],B=BONUS[id];if(M.drop){P.inv.push(M.drop);l.push(GEAR[M.drop].n)}if(B&&B.g){P.inv.push(B.g);l.push(GEAR[B.g].n)}if(B&&B.car&&!P.cars.includes(B.car)){P.cars.push(B.car);l.push(CARS[B.car].n)}if(id=='aer'&&P.stolen){P.money+=P.stolen;P.stolen=0}return(l.length?`<br>Трофей: <b>${l.join(', ')}</b>`:'')+(B&&B.t?`<br>${B.t}`:'')}
 /* старые сохранения получают свои трофеи тоже */
@@ -10,10 +10,11 @@ function grantAll(){const l=CAP.filter(i=>P.own[i]&&!(P.got||{})[i]&&(MIS[i].dro
 function storyMark(id){if(id==CHP[P.ch].boss)P.story='o'+P.ch;else{const n=DCAP[P.ch].filter(i=>P.own[i]).length,k=STORY['m_'+id]&&DOF[id]==P.ch?'m_'+id:P.ch==2&&n==1&&DOF[id]==2?'m2':'';if(k&&!(P.seen||{})[k]){P.story=k;(P.seen=P.seen||{})[k]=1}}}
 function chStart(n){P.ch=n;P.shown=n-1;P.story='i'+n;P.thr=[];delete P.dfq;delete P.pend;for(const m of Object.values(P.crew))m.hurt=0;const strip=i=>{for(const s in P.crew[i].eq)if(P.crew[i].eq[s])P.inv.push(P.crew[i].eq[s]);delete P.crew[i];P.squad=P.squad.filter(q=>q!=i);(P.gone=P.gone||[]).push(i)};
  if(n==2)for(const i of ['wash','stop'])if(P.own[i]){P.own[i]=0;(P.occ=P.occ||{})[i]={al:Math.min(7,avgL()),s:i=='wash'?4:7,g:4}}
- if(n==4){P.stolen=Math.floor(P.money*.7/10)*10;P.money-=P.stolen;if(P.crew.dim)strip('dim');for(const i of Object.keys(P.crew))if(P.squad.length<3&&!P.squad.includes(i))P.squad.push(i)}
+ if(n==4){P.stolen=Math.floor(P.money*(P.fam&&P.fam.ans.dim?.5:.7)/10)*10;P.money-=P.stolen;if(P.crew.dim)strip('dim');for(const i of Object.keys(P.crew))if(P.squad.length<3&&!P.squad.includes(i))P.squad.push(i)}
  if(n==5){for(const i of Object.keys(P.crew))if(i!='max')strip(i);P.def=[];P.squad=['max'];P.occ={};regP();const m=P.crew.max;m.lrn=null;for(const a of ['ram','upp','dsh'])if(!m.tec.includes(a))m.tec.push(a)}
  MAN='max';P.at=DST[n].in;P.intro=1}
-function runStory(){const k=P.story,l=STORY[k],n=+k[1];if(!l){P.story='';return false}scr='story';show();music(k=='i5'||k=='o5'?'podval':'raion');
+function runStory(){const k=P.story,l=STORY[k]&&STORY[k].map(q=>({...q})),n=+k[1];if(!l){P.story='';return false}scr='story';show();music(k=='i5'||k=='o5'?'podval':'raion');
+ if(k=='o5'&&!(P.fam&&P.fam.got.cure))for(const q of l)if(q.t)q.t=q.t.map(z=>/^Отец сегодня встал/.test(z[1])?[z[0],'Отец так и не встаёт. Но просил сказать, что гордится.']:z);
  playStory(l,()=>{if(k[0]=='o'){if(n<5){chStart(n+1);save();toMap()}else{P.end=1;P.story='';save();toTitle()}}else{P.story='';save();toMap();if(k=='i1'&&!P.help){MS.sel='dvor';mapUI()}}});return true}
 /* --- перебежчики: чужие просятся к вам, если в районе вы сильнее всех --- */
 const DTPL={bat:['kuv',15,4,0,-2,['mont','lom','mlt','axe','klc']],run:['shn',12,5,0,-1,['cep','zam','yak','mtz','bgr']],gun:['dim',12,4,-2,0,['tt','aks','uzi','pmp','aku']]},DNM=['Сапог','Тихий','Шуруп','Лапша','Борода','Кефир','Батон','Гусь','Хан','Проша','Клёпа','Сухой'];

@@ -21,23 +21,23 @@ const GEAR={
  koz:{s:'a',n:'Кожанка',hp:2,pr:300,v:['arm',1]},dub:{s:'a',n:'Дублёнка',hp:4,pr:800,v:['arm',2]},bro:{s:'a',n:'Бронежилет',hp:3,bv:2,pr:1600,v:['arm',3]},
  krs:{s:'b',n:'Кроссовки',mv:1,pr:500,v:['shoe',0]},ber:{s:'b',n:'Берцы',hp:2,np:1,pr:450,v:['shoe',1]},
  zol:{s:'c',n:'Золотая цепь',kk:1,pr:400,v:['gold',0]},per:{s:'c',n:'Перчатки',d:1,pr:900,v:['glov',0]},apt:{s:'c',n:'Аптечка',med:1,pr:350,v:['med',0]},kre:{s:'c',n:'Крестик матери',sv:1,pr:1000,v:['cross',0]}};
-const SLOT={w:'Оружие',a:'Броня',b:'Обувь',c:'Талисман'};
+const SLOT={w:'Оружие',h:'Голова',a:'Броня',b:'Обувь',c:'Талисман'};
 /* улучшения: каждое ставится на саму вещь и остаётся на ней, у кого бы она ни была */
 const GM=[{n:'Прицел',t:'дальность +1',rb:1,pr:350},{n:'Большой магазин',t:'пуль +2',mm:2,pr:300},{n:'Длинный ствол',t:'урон +1',d:1,pr:500},{n:'Приклад',t:'ходил, а точность та же: урон +1 всегда',sty:1,pr:400},{n:'Бронебойные',t:'низкое укрытие не спасает',ap:1,pr:450}];
 const MODS={gun:GM,rif:GM,hev:[{n:'Обмотка',t:'урон +1',d:1,pr:300},{n:'Свинец внутри',t:'отбрасывает ещё на клетку',pu:1,pr:450},{n:'Гвозди',t:'после удара враг хромает ход',sl_:1,pr:500}],fst:[{n:'Обмотка',t:'урон +1',d:1,pr:300},{n:'Утяжелитель',t:'отбрасывает ещё на клетку',pu:1,pr:450},{n:'Насечка',t:'враг бьёт слабее на 1',wn:1,pr:400}],chn:[{n:'Гайки',t:'урон +1',d:1,pr:300},{n:'Длинные звенья',t:'дальность +1',rb:1,pr:450},{n:'Крючья',t:'после удара враг хромает ход',sl_:1,pr:500}]};
 const WCL={hev:'на силу',gun:'на меткость',rif:'на меткость, бьёт далеко',fst:'на силу',chn:'на силу, достаёт через клетку'};
 /* вещь в запасе это строка: ключ и номера улучшений через плюс, например aks+0+2 */
 const gk=q=>q.split('+')[0],gm=q=>q.split('+').slice(1).map(Number),GI=q=>GEAR[gk(q)],gmods=q=>gm(q).map(i=>MODS[GI(q).c][i]),withMod=(q,i)=>[gk(q),...[...new Set([...gm(q),+i])].sort()].join('+');
-const gdesc=g=>[g.d?`урон +${g.d}`:'',g.hp?`здоровье +${g.hp}`:'',g.mv?`шаг +${g.mv}`:'',g.rb?`дальность ${g.rb>0?'+':'−'}${Math.abs(g.rb)}`:'',g.mm?`пуль ${g.mm>0?'+':'−'}${Math.abs(g.mm)}`:'',g.pu?'отбрасывает дальше':'',g.gp?'вблизи отбрасывает':'',g.bv?`пули слабее на ${g.bv}`:'',g.np?'не сбить с ног':'',g.kk?'бой с куражом +1':'',g.med?'в каждом бою бинт на +6':'',g.sv?'раз за бой спасает от нокаута':''].filter(Boolean).join(', ');
+const gdesc=g=>[g.by||'',g.d?`урон +${g.d}`:'',g.hp?`здоровье +${g.hp}`:'',g.mv?`шаг +${g.mv}`:'',g.rb?`дальность ${g.rb>0?'+':'−'}${Math.abs(g.rb)}`:'',g.mm?`пуль ${g.mm>0?'+':'−'}${Math.abs(g.mm)}`:'',g.pu?'отбрасывает дальше':'',g.gp?'вблизи отбрасывает':'',g.bv?`пули слабее на ${g.bv}`:'',g.np?'не сбить с ног':'',g.kk?(g.by?'кураж +1':'бой с куражом +1'):'',g.med?'в каждом бою бинт на +6':'',g.sv>1?'2 раза спасёт от нокаута':g.sv?'раз за бой спасает от нокаута':'',g.ush?'первый удар мимо, остальные −1':'',g.up?'сильнее с каждой главой':''].filter(Boolean).join(', ');
 const learn0=(id,xp)=>TEC[id].filter(t=>t[1]<=lvOf(xp)).map(t=>t[0]);
-const newMan=(id,xp=0)=>({xp,p:0,r:0,h:0,l:0,hurt:0,tec:learn0(id,xp),lrn:null,eq:{w:CREW[id].w,a:null,b:null,c:null}});
+const newMan=(id,xp=0)=>({xp,p:0,r:0,h:0,l:0,hurt:0,tec:learn0(id,xp),lrn:null,eq:{w:CREW[id].w,h:null,a:null,b:null,c:null}});
 /* сохранения прошлых версий: оружие было у каждого своё */
 function mend(p){if(p.v>=4)return p;if(p.v<3||!p.v)for(const id in p.crew){const m=p.crew[id],o=m.wm||{},c=CREW[id],sh=id=='dim'||id=='top';m.r=m.r||0;if(sh){m.r=m.p;m.p=0}m.eq.w=m.eq.w?[m.eq.w,...(o[m.eq.w]||[])].join('+'):c.w?[c.w,...(o['-']||[])].join('+'):null;delete m.wm;m.tec=learn0(id,m.xp);m.lrn=null}p.v=4;p.ch=p.ch||1;p.d=p.d||1;p.rep=p.rep||ownN_(p)*12;p.cars=p.cars||['six'];p.car=p.car||'six';p.def=p.def||[];return p}
 const ownN_=p=>Object.values(p.own||{}).filter(Boolean).length;
 const wName=m=>m.eq.w?GI(m.eq.w).n:'Голые руки',wVis=m=>m.eq.w?[...GI(m.eq.w).v,gm(m.eq.w).join('')]:['none',0,''],wcls=m=>m.eq.w?GI(m.eq.w).c:'fst';
 /* из карточки пацана в бойца */
-function mkHero(id,m){const c=CREW[id],wc=wcls(m),s=wc=='gun'||wc=='rif',lv=lvOf(m.xp),h={cid:id,lk:id,k:c.k||id,tl:TEC[id],pw:PW[id],cat:wc=='rif'?'gun':wc,rif:wc=='rif'?1:0,name:c.n,lv,hp:c.hp+lv-1+m.h*2,mv:c.mv+m.l,rb:(c.k||id)=='top'&&s?1:0,mm:s?4:0,pu:0,kk:0,p:c.S+m.p,r:c.R+m.r,wv:wVis(m),tec:[...m.tec],it:null};
- for(const [sl,q] of Object.entries(m.eq))if(q)for(const g of [GI(q),...(sl=='w'?gmods(q):[])]){if(g.d){if(sl!='w'||!s)h.p+=g.d;if(sl!='w'||s)h.r+=g.d}for(const k of ['hp','mv','rb','pu','kk'])h[k]+=g[k]||0;if(s)h.mm+=g.mm||0;for(const k of ['gp','bv','np','sv','sty','ap','sl_','wn'])if(g[k])h[k]=g[k];if(g.med)h.it={k:'med',n:2}}
+function mkHero(id,m){const c=CREW[id],wc=wcls(m),s=wc=='gun'||wc=='rif',lv=lvOf(m.xp),h={cid:id,lk:lkOf(id,m),k:c.k||id,tl:TEC[id],pw:PW[id],cat:wc=='rif'?'gun':wc,rif:wc=='rif'?1:0,name:c.n,lv,hp:c.hp+lv-1+m.h*2,mv:c.mv+m.l,rb:(c.k||id)=='top'&&s?1:0,mm:s?4:0,pu:0,kk:0,p:c.S+m.p,r:c.R+m.r,wv:wVis(m),tec:[...m.tec],it:null};
+ for(const [sl,q] of Object.entries(m.eq))if(q)for(const g of [GI(q),...(sl=='w'?gmods(q):[])]){if(g.d){if(sl!='w'||!s)h.p+=g.d;if(sl!='w'||s)h.r+=g.d}for(const k of ['hp','mv','rb','pu','kk'])h[k]+=g[k]||0;if(s)h.mm+=g.mm||0;for(const k of ['gp','bv','np','sty','ap','sl_','wn','ush','dr'])if(g[k])h[k]=g[k];if(g.sv){h.sv=(h.sv||0)+g.sv;h.svk=g.svk||''}if(g.med)h.it={k:'med',n:2}}
  if(h.tec.includes('zhi'))h.hp+=4;if(h.tec.includes('gla')&&(s||wc=='chn'))h.rb++;if(h.tec.includes('zav'))h.kk++;
  return h}
 /* главный урон бойца с этой вещью в руках: для сравнения */
