@@ -161,3 +161,13 @@ button.go{background:var(--red);color:#fff;font-size:1.15em}button.y{background:
 #as .a.s_it.no{opacity:.72}#as.n6 .s_bd small,#as.n7 .s_bd small{font-size:10.5px;letter-spacing:-.3px}#app.low #as .s_bd small{font-size:9.5px}
 /* название: «Нас было» строкой поменьше, «трое» крупно */
 #title h1 span{white-space:nowrap;font-size:.62em;color:#f4f7ff;filter:none;margin-left:.1em}#title h1 span+span{font-size:1.12em;margin:.02em 0 0 .3em;color:#e8352b;filter:drop-shadow(0 0 16px #ff3b2a77)}
+
+/* бой на телефоне: верх поля пустой, всё по краям */
+#bp svg{display:none}#hud.side{left:0;right:0;top:0;bottom:0;--in:env(safe-area-inset-left)}
+#hud.side #inf{position:absolute;top:6px;left:max(var(--s0),min(var(--in),var(--s1)));width:var(--sw);flex-direction:column;align-items:stretch;gap:0;padding:3px 0 5px;text-align:center;white-space:normal;pointer-events:auto;cursor:pointer;font-size:19px;line-height:1}
+#hud.side #inf[hidden]{display:none}#hud.side #inf small{display:block;font-size:12px;line-height:1;opacity:.75;letter-spacing:-.2px}
+#hud.side #inf>span{padding:3px 0 2px}#hud.side #inf>span+span{border-top:1.5px dashed #1d275044}#hud.side #inf .en{color:var(--red)}#hud.side #inf .ok{color:var(--grn)}#hud.side #inf .sr_ svg{display:block;margin:0 auto 1px}
+#hud.side .ku i{display:block;width:11px;height:11px;margin:2.5px auto 0}
+#hud.side button{position:absolute;top:6px;right:max(var(--s0),min(env(safe-area-inset-right),var(--s1)));width:var(--sw);min-height:38px;height:38px;padding:0;margin:0;display:flex;align-items:center;justify-content:center}
+#hud.side button[hidden]{display:none}#hud.side .fsb{top:52px}#hud.side #bp svg{display:block}#hud.side #bp span{display:none}
+#hud.side #tip{position:absolute;pointer-events:none;width:max-content;cursor:default;text-wrap:balance;line-height:1.08}
