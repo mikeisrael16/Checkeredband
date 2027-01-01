@@ -10,13 +10,13 @@
 <link rel="stylesheet" href="css/style.css">
 </head><body>
 <div id="app">
-<div id="stage"><canvas id="cv"></canvas><div id="hud"><div id="inf"></div><div id="tip" hidden></div><button id="bp">Меню</button></div><div id="ban"></div><div id="tut" hidden></div></div>
+<div id="stage"><canvas id="cv"></canvas><div id="hud"><div id="inf"></div><div id="tip" hidden></div><button class="fsb" hidden aria-label="На весь экран"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="bp">Меню</button></div><div id="ban"></div><div id="tut" hidden></div></div>
 <div id="panel" class="dock" hidden><div id="hs"></div><div id="as"></div><div class="ed"><button id="end" class="go">Конец хода</button><button id="und">Назад</button></div></div>
 <div id="talk" hidden></div>
 <div id="mn" hidden></div>
 <div id="mp" class="card" hidden></div>
 <div id="loc" hidden><canvas id="lc"></canvas><div id="lr"><div id="lh"><h2 id="ln"></h2><span id="lm"></span><button id="lx">На карту</button></div><div id="lsay"></div><div id="lb"></div><div id="lnav"></div></div></div>
-<div id="title"><canvas id="tc"></canvas><div class="g"><h1><span>Район</span><span>в Клетку</span></h1><div class="bt"><div class="tb"><button class="go" id="cont" hidden>Продолжить</button><button class="go" id="start">Новая игра</button><button id="chs">Главы</button></div><small>Mikhail Game Studio</small></div></div></div>
+<div id="title"><canvas id="tc"></canvas><div class="g"><h1><span>Район</span><span>в Клетку</span></h1><div class="bt"><div class="tb"><button class="go" id="cont" hidden>Продолжить</button><button class="go" id="start">Новая игра</button><button id="chs">Сохранения</button></div><small>Mikhail Game Studio</small></div></div><button class="fsb" hidden aria-label="На весь экран"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <div id="sc" hidden><canvas id="sv"></canvas><div id="sx" hidden></div><button id="sk">Пропустить</button></div>
 <div id="dlg" hidden></div>
 </div>
@@ -37,6 +37,6 @@
 <script src="js/title.js"></script>
 <script src="js/gym.js"></script>
 <script src="js/story.js"></script><script src="js/home.js"></script>
-<script src="js/chapters.js"></script>
+<script src="js/chapters.js"></script><script src="js/saves.js"></script>
 <script src="js/campaign.js"></script>
 </body></html>
